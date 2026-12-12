@@ -1,0 +1,3287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ShiitakeLog — Mushroom Farm OS</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Plus Jakarta Sans + Noto Sans Devanagari + Material Symbols Outlined -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif;
+      background-color: #E7E3DA;
+      color: #1B1C18;
+      margin: 0;
+      padding: 0;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .screen-view { display: none; animation: fadeSlide 0.16s ease-out; }
+    .screen-view.active { display: block; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center">
+
+  <!-- ========================================================= -->
+  <!-- ROLE-BASED 4-DIGIT PIN LOCK SCREEN                        -->
+  <!-- ========================================================= -->
+  <div id="pinLockOverlay" class="fixed inset-0 z-50 bg-[#FAF9F4] flex flex-col items-center justify-between p-6 max-w-md mx-auto">
+    <div class="w-full pt-4 text-center space-y-1.5">
+      <div class="w-14 h-14 rounded-2xl bg-[#2E5A36] text-white flex items-center justify-center mx-auto shadow-lg">
+        <span class="material-symbols-outlined text-3xl">eco</span>
+      </div>
+      <h1 class="text-2xl font-extrabold text-[#1B1C18] tracking-tight">ShiitakeLog</h1>
+      <p class="text-xs font-bold text-[#5B6055] uppercase tracking-wider">Farm OS • Select User or Enter 4-Digit PIN</p>
+    </div>
+
+    <div class="w-full space-y-4 my-auto">
+      <!-- Quick User Pill Selector -->
+      <div>
+        <div class="text-[10px] font-extrabold text-[#5B6055] uppercase tracking-wider mb-1.5 text-center">Quick Select Operator</div>
+        <div id="pinUserChips" class="flex flex-wrap justify-center gap-1.5"></div>
+      </div>
+
+      <!-- 4-Digit PIN Dots Display -->
+      <div class="bg-white rounded-2xl border border-[#EFECE5] p-4 shadow-sm text-center space-y-2">
+        <div id="pinSelectedHint" class="text-xs font-bold text-[#2E5A36]">Enter Admin or Worker PIN</div>
+        <div class="flex justify-center gap-3 py-1">
+          <span id="pdot-0" class="w-4 h-4 rounded-full border-2 border-[#2E5A36] bg-transparent transition"></span>
+          <span id="pdot-1" class="w-4 h-4 rounded-full border-2 border-[#2E5A36] bg-transparent transition"></span>
+          <span id="pdot-2" class="w-4 h-4 rounded-full border-2 border-[#2E5A36] bg-transparent transition"></span>
+          <span id="pdot-3" class="w-4 h-4 rounded-full border-2 border-[#2E5A36] bg-transparent transition"></span>
+        </div>
+        <div id="pinErrorMsg" class="text-[11px] font-bold text-[#BA1A1A] h-4"></div>
+      </div>
+
+      <!-- Numeric Keypad -->
+      <div class="grid grid-cols-3 gap-2.5 max-w-[280px] mx-auto">
+        <button type="button" onclick="pressPinKey('1')" class="h-14 rounded-2xl bg-white border border-[#D9DCD2] text-xl font-extrabold text-[#1B1C18] shadow-xs active:bg-[#D4E8D7] transition">1</button>
+        <button type="button" onclick="pressPinKey('2')" class="h-14 rounded-2xl bg-white border border-[#D9DCD2] text-xl font-extrabold text-[#1B1C18] shadow-xs active:bg-[#D4E8D7] transition">2</button>
+        <button type="button" onclick="pressPinKey('3')" class="h-14 rounded-2xl bg-white border border-[#D9DCD2] text-xl font-extrabold text-[#1B1C18] shadow-xs active:bg-[#D4E8D7] transition">3</button>
+        <button type="button" onclick="pressPinKey('4')" class="h-14 rounded-2xl bg-white border border-[#D9DCD2] text-xl font-extrabold text-[#1B1C18] shadow-xs active:bg-[#D4E8D7] transition">4</button>
+        <button type="button" onclick="pressPinKey('5')" class="h-14 rounded-2xl bg-white border border-[#D9DCD2] text-xl font-extrabold text-[#1B1C18] shadow-xs active:bg-[#D4E8D7] transition">5</button>
+        <button type="button" onclick="pressPinKey('6')" class="h-14 rounded-2xl bg-white border border-[#D9DCD2] text-xl font-extrabold text-[#1B1C18] shadow-xs active:bg-[#D4E8D7] transition">6</button>
+        <button type="button" onclick="pressPinKey('7')" class="h-14 rounded-2xl bg-white border border-[#D9DCD2] text-xl font-extrabold text-[#1B1C18] shadow-xs active:bg-[#D4E8D7] transition">7</button>
+        <button type="button" onclick="pressPinKey('8')" class="h-14 rounded-2xl bg-white border border-[#D9DCD2] text-xl font-extrabold text-[#1B1C18] shadow-xs active:bg-[#D4E8D7] transition">8</button>
+        <button type="button" onclick="pressPinKey('9')" class="h-14 rounded-2xl bg-white border border-[#D9DCD2] text-xl font-extrabold text-[#1B1C18] shadow-xs active:bg-[#D4E8D7] transition">9</button>
+        <button type="button" onclick="clearPinInput()" class="h-14 rounded-2xl bg-[#F5F4EF] border border-[#D9DCD2] text-xs font-extrabold text-[#5B6055] active:scale-95 transition">CLEAR</button>
+        <button type="button" onclick="pressPinKey('0')" class="h-14 rounded-2xl bg-white border border-[#D9DCD2] text-xl font-extrabold text-[#1B1C18] shadow-xs active:bg-[#D4E8D7] transition">0</button>
+        <button type="button" onclick="backspacePin()" class="h-14 rounded-2xl bg-[#F7D9CE]/70 border border-[#F7D9CE] text-[#5D2417] flex items-center justify-center active:scale-95 transition">
+          <span class="material-symbols-outlined text-xl">backspace</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="text-[10px] text-[#5B6055] text-center pb-2">
+      Poplar Sawdust & Wood Chips • DMRO-327 / DMRO-356
+    </div>
+  </div>
+
+  <!-- Main Mobile Shell (max-w-md centered) -->
+  <div class="w-full max-w-md min-h-screen bg-[#FAF9F4] text-[#1B1C18] flex flex-col relative shadow-2xl overflow-x-hidden pb-24">
+
+    <!-- ========================================================= -->
+    <!-- STICKY TOP APP BAR & AMBIENT SENSOR RIBBON                -->
+    <!-- ========================================================= -->
+    <header class="sticky top-0 z-40 bg-[#FAF9F4]/95 backdrop-blur-md border-b border-[#EFECE5]">
+      <div class="px-3.5 pt-3 pb-2 flex items-center justify-between gap-1.5">
+        <!-- Brand Logo & Active User Role Badge -->
+        <div onclick="switchScreen('home')" class="flex items-center gap-2 cursor-pointer min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-[#2E5A36] flex items-center justify-center text-white shadow-sm shrink-0">
+            <span class="material-symbols-outlined text-xl">eco</span>
+          </div>
+          <div class="min-w-0">
+            <div class="font-extrabold text-sm tracking-tight text-[#1B1C18] leading-none">ShiitakeLog</div>
+            <div id="activeUserRoleBadge" class="text-[9px] font-extrabold text-[#2E5A36] uppercase tracking-wider truncate mt-0.5">ADMIN • Sapan Thakur</div>
+          </div>
+        </div>
+
+        <!-- Top Quick Navigation & Controls -->
+        <div class="flex items-center gap-1 shrink-0">
+          <button onclick="switchScreen('monitor')" class="px-2 py-1 bg-[#D4E8D7]/70 border border-[#2E5A36]/20 rounded-full text-[10px] font-extrabold text-[#0F2013] flex items-center gap-0.5 active:scale-95 transition">
+            <span class="material-symbols-outlined text-xs text-[#2E5A36]">thermostat</span>
+            <span data-i18n="topClimate">Climate</span>
+          </button>
+          <button onclick="switchScreen('sales')" class="px-2 py-1 bg-[#E8DFD8] border border-[#5A4634]/20 rounded-full text-[10px] font-extrabold text-[#5A4634] flex items-center gap-0.5 active:scale-95 transition">
+            <span class="material-symbols-outlined text-xs">payments</span>
+            <span data-i18n="topSales">Sales</span>
+          </button>
+          <button onclick="toggleLanguage()" id="langBtn" class="px-2 py-1 bg-[#F5F4EF] border border-[#D9DCD2] rounded-full text-[10px] font-extrabold text-[#2E5A36] active:scale-95 transition">
+            EN / हिंदी
+          </button>
+          <button onclick="lockApp()" title="Switch User / Lock" class="w-7 h-7 rounded-full bg-[#F7D9CE] border border-[#5D2417]/20 flex items-center justify-center text-[#5D2417] active:scale-95 transition">
+            <span class="material-symbols-outlined text-sm">lock</span>
+          </button>
+          <button id="topSettingsBtn" onclick="openSettingsModal()" aria-label="Settings" class="w-7 h-7 rounded-full bg-[#D4E8D7] border border-[#2E5A36]/20 flex items-center justify-center text-[#0F2013] relative active:scale-95 transition">
+            <span class="material-symbols-outlined text-base">settings</span>
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-[#2E5A36] absolute top-0 right-0"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Ambient Sensor Ribbon -->
+      <div class="px-3.5 py-1.5 bg-[#F5F4EF] flex items-center justify-between text-[11px] text-[#5B6055] font-medium border-t border-[#EFECE5]">
+        <div class="flex items-center gap-1">
+          <span class="material-symbols-outlined text-sm text-[#2E5A36]">calendar_today</span>
+          <span id="liveDateText">Today</span>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <span onclick="switchScreen('monitor')" class="flex items-center gap-0.5 font-bold text-[#1B1C18] cursor-pointer">
+            <span class="material-symbols-outlined text-sm text-[#2E5A36]">humidity_mid</span>
+            <span id="ribbonRh">88.4%</span>
+          </span>
+          <span onclick="switchScreen('monitor')" class="flex items-center gap-0.5 font-bold text-[#1B1C18] cursor-pointer">
+            <span class="material-symbols-outlined text-sm text-[#5A4634]">thermostat</span>
+            <span id="ribbonTemp">18.2°C</span>
+          </span>
+          <span id="syncModePill" onclick="openSettingsModal()" class="px-1.5 py-0.5 bg-[#D4E8D7] text-[#0F2013] rounded text-[9px] font-extrabold cursor-pointer">LOCAL</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- SCREEN 1: HOME DASHBOARD                                  -->
+    <!-- ========================================================= -->
+    <section id="screen-home" class="screen-view active px-4 py-4 space-y-4">
+      <!-- Active Sectors Banner -->
+      <div class="p-3 bg-[#F5F4EF] rounded-2xl border border-[#D9DCD2] flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-[#2E5A36] flex items-center justify-center text-white shrink-0">
+            <span class="material-symbols-outlined text-xl">roofing</span>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-[#5B6055]" data-i18n="activeSectors">ACTIVE SECTORS</div>
+            <div class="text-sm font-extrabold text-[#1B1C18] truncate" data-i18n="poly12Operating">Polyhouse 1 & Polyhouse 2</div>
+            <div class="text-[10px] font-bold text-[#2E5A36] truncate" id="dashIncubLine">Incubation Room: 330 active blocks</div>
+          </div>
+        </div>
+        <button onclick="switchScreen('incubation')" class="px-2.5 py-1.5 bg-[#2E5A36] text-white rounded-xl text-xs font-bold flex items-center gap-1 shrink-0 shadow-sm active:scale-95 transition">
+          <span class="material-symbols-outlined text-sm">science</span>
+          <span data-i18n="incubBtn">Incubation</span>
+        </button>
+      </div>
+
+      <!-- 2x2 Shift Metrics -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-base font-extrabold text-[#1B1C18]" data-i18n="shiftMetrics">Shift Metrics</h2>
+          <span class="text-[10px] font-bold text-[#5B6055] uppercase tracking-wider" data-i18n="gramLive">1G LIVE TELEMETRY</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <!-- KPI 1: Today's Harvest -->
+          <div onclick="switchScreen('harvest')" class="p-3.5 bg-white rounded-2xl border border-[#EFECE5] shadow-sm cursor-pointer active:scale-[0.98] transition">
+            <div class="flex items-center justify-between mb-1">
+              <span class="material-symbols-outlined text-[#2E5A36]">scale</span>
+              <span class="text-[10px] font-bold text-[#2E5A36] bg-[#D4E8D7] px-1.5 py-0.5 rounded-md">+1g Exact</span>
+            </div>
+            <div class="text-xl font-extrabold text-[#1B1C18] leading-tight">
+              <span id="dashHarvestG">142,500</span> <span class="text-xs font-semibold text-[#5B6055]">g</span>
+            </div>
+            <div class="text-[11px] font-bold text-[#2E5A36]" id="dashHarvestKg">(142.500 kg)</div>
+            <div class="text-xs font-semibold text-[#5B6055] mt-0.5" data-i18n="todaysHarvest">Today's Harvest</div>
+          </div>
+
+          <!-- KPI 2: Active Incubation Blocks -->
+          <div onclick="switchScreen('incubation')" class="p-3.5 bg-white rounded-2xl border border-[#EFECE5] shadow-sm cursor-pointer active:scale-[0.98] transition">
+            <div class="flex items-center justify-between mb-1">
+              <span class="material-symbols-outlined text-[#2E5A36]">science</span>
+              <span class="text-[10px] font-bold text-[#0F2013] bg-[#D4E8D7] px-1.5 py-0.5 rounded-md" id="dashIncubBatchesBadge">2 Batches</span>
+            </div>
+            <div class="text-xl font-extrabold text-[#1B1C18] leading-tight">
+              <span id="dashIncubBlocks">330</span> <span class="text-xs font-semibold text-[#5B6055]" data-i18n="blocksUnit">Blocks</span>
+            </div>
+            <div class="text-[10px] font-semibold text-[#5B6055]">Poplar Sawdust & Chips</div>
+            <div class="text-xs font-semibold text-[#5B6055] mt-0.5" data-i18n="activeIncubBlocks">Active Incubation</div>
+          </div>
+
+          <!-- KPI 3: Active Polyhouse Blocks -->
+          <div onclick="switchScreen('batches')" class="p-3.5 bg-white rounded-2xl border border-[#EFECE5] shadow-sm cursor-pointer active:scale-[0.98] transition">
+            <div class="flex items-center justify-between mb-1">
+              <span class="material-symbols-outlined text-[#5A4634]">grid_view</span>
+              <span class="text-[10px] font-bold text-[#5A4634] bg-[#E8DFD8] px-1.5 py-0.5 rounded-md" id="dashPolyBatchesBadge">2 Active</span>
+            </div>
+            <div class="text-xl font-extrabold text-[#1B1C18] leading-tight">
+              <span id="dashPolyBlocks">785</span> <span class="text-xs font-semibold text-[#5B6055]" data-i18n="blocksUnit">Blocks</span>
+            </div>
+            <div class="text-[10px] font-semibold text-[#5B6055]">DMRO-327 & DMRO-356</div>
+            <div class="text-xs font-semibold text-[#5B6055] mt-0.5" data-i18n="activePolyBlocks">Polyhouse Blocks</div>
+          </div>
+
+          <!-- KPI 4: Avg Flush Yield & Revenue -->
+          <div onclick="switchScreen('sales')" class="p-3.5 bg-white rounded-2xl border border-[#EFECE5] shadow-sm cursor-pointer active:scale-[0.98] transition">
+            <div class="flex items-center justify-between mb-1">
+              <span class="material-symbols-outlined text-[#4A7C59]">trending_up</span>
+              <span class="text-[10px] font-bold text-[#2E5A36] bg-[#D4E8D7] px-1.5 py-0.5 rounded-md">Target 85%</span>
+            </div>
+            <div class="text-xl font-extrabold text-[#1B1C18] leading-tight"><span id="dashAvgYield">62</span><span class="text-sm font-semibold">%</span></div>
+            <div class="text-[11px] font-bold text-[#5A4634]" id="dashRevSnippet">₹1,38,400 Sales</div>
+            <div class="text-xs font-semibold text-[#5B6055] mt-0.5" data-i18n="avgFlushYield">Avg Flush Yield</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Flush 2 Hydration & Re-Soak Protocol Banner -->
+      <div class="p-3.5 bg-[#F7D9CE]/65 rounded-2xl border border-[#F7D9CE] flex items-start gap-3">
+        <span class="material-symbols-outlined text-[#5D2417] text-xl shrink-0 mt-0.5">water_drop</span>
+        <div>
+          <div class="text-xs font-extrabold text-[#5D2417]" data-i18n="flush2Title">Flush 2 Hydration & Re-Soak Protocol</div>
+          <p class="text-[11px] text-[#5D2417]/95 leading-relaxed mt-0.5" data-i18n="flush2Body">
+            Rest blocks 14–21 days after Flush 1, spray water 5–6×/day for 4–5 days, and weigh blocks before starting a 12–24 hr cold water re-soak if needed to induce pinning.
+          </p>
+        </div>
+      </div>
+
+      <!-- Live Polyhouse Batch Progress -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-extrabold text-[#1B1C18]" data-i18n="livePolyProgress">Live Polyhouse Batches</h2>
+            <div class="text-[11px] text-[#5B6055]" data-i18n="poplarDesc">Linked to Incubation Source • Poplar Sawdust & Wood Chips</div>
+          </div>
+          <button onclick="switchScreen('batches')" class="text-xs font-bold text-[#2E5A36] flex items-center gap-0.5">
+            <span data-i18n="viewAll">All</span>
+            <span class="material-symbols-outlined text-sm">chevron_right</span>
+          </button>
+        </div>
+
+        <!-- Polyhouse Filter Chips -->
+        <div class="flex gap-2 overflow-x-auto no-scrollbar text-xs">
+          <button onclick="setDashFilter('all')" id="dchip-all" class="px-3 py-1.5 bg-[#2E5A36] text-white rounded-full font-bold whitespace-nowrap">
+            All (<span id="dcount-all">2</span>)
+          </button>
+          <button onclick="setDashFilter('Polyhouse 1')" id="dchip-ph1" class="px-3 py-1.5 bg-[#F5F4EF] text-[#5B6055] rounded-full font-semibold border border-[#D9DCD2] whitespace-nowrap">
+            Polyhouse 1 (<span id="dcount-ph1">1</span>)
+          </button>
+          <button onclick="setDashFilter('Polyhouse 2')" id="dchip-ph2" class="px-3 py-1.5 bg-[#F5F4EF] text-[#5B6055] rounded-full font-semibold border border-[#D9DCD2] whitespace-nowrap">
+            Polyhouse 2 (<span id="dcount-ph2">1</span>)
+          </button>
+        </div>
+
+        <!-- Dynamic Cards -->
+        <div id="dashBatchCards" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SCREEN 2: INCUBATION CONSOLE (SOURCE ROOM)                -->
+    <!-- ========================================================= -->
+    <section id="screen-incubation" class="screen-view px-4 py-4 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h1 class="text-xl font-extrabold text-[#1B1C18]" data-i18n="incubConsoleTitle">Incubation Console</h1>
+          <div class="text-xs text-[#5B6055]" data-i18n="incubConsoleSub">Spawn Run, Failures & Shift to Polyhouses</div>
+        </div>
+        <button id="btnNewIncubBatch" onclick="openIncubationModal()" class="admin-only px-3.5 py-2 bg-[#2E5A36] text-white rounded-full text-xs font-bold flex items-center gap-1 shadow-sm active:scale-95 transition">
+          <span class="material-symbols-outlined text-sm">add</span>
+          <span data-i18n="newIncubBatch">+ New Incubation Batch</span>
+        </button>
+      </div>
+
+      <!-- Worker View-Only Notice -->
+      <div id="incubWorkerNotice" class="hidden p-3 bg-[#E8DFD8]/70 border border-[#5A4634]/25 rounded-2xl flex items-center gap-2 text-xs text-[#5A4634] font-bold">
+        <span class="material-symbols-outlined text-base">admin_panel_settings</span>
+        <span>View Only: Only Admin (Sapan Thakur) can create, re-edit, or shift Incubation batches.</span>
+      </div>
+
+      <!-- 4 KPI Summary Cards -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="p-3 bg-white rounded-2xl border border-[#EFECE5] shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold uppercase text-[#5B6055]" data-i18n="kpiMade">Total Made</span>
+            <span class="material-symbols-outlined text-base text-[#5A4634]">inventory</span>
+          </div>
+          <div class="text-xl font-extrabold text-[#1B1C18] mt-1" id="incTotalMade">1,200</div>
+          <div class="text-[10px] text-[#5B6055]">Poplar Sawdust & Chips</div>
+        </div>
+
+        <div class="p-3 bg-[#D4E8D7]/45 rounded-2xl border border-[#2E5A36]/25 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold uppercase text-[#0F2013]" data-i18n="kpiActiveInc">Active in Incubation</span>
+            <span class="material-symbols-outlined text-base text-[#2E5A36]">hourglass_top</span>
+          </div>
+          <div class="text-xl font-extrabold text-[#2E5A36] mt-1" id="incTotalActive">330</div>
+          <div class="text-[10px] font-semibold text-[#0F2013]">Made − Failed − Shifted</div>
+        </div>
+
+        <div class="p-3 bg-white rounded-2xl border border-[#EFECE5] shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold uppercase text-[#5B6055]" data-i18n="kpiShifted">Shifted to Polyhouses</span>
+            <span class="material-symbols-outlined text-base text-[#2E5A36]">move_up</span>
+          </div>
+          <div class="text-xl font-extrabold text-[#1B1C18] mt-1" id="incTotalShifted">800</div>
+          <div class="text-[10px] font-bold text-[#2E5A36]">Linked to Polyhouses</div>
+        </div>
+
+        <div class="p-3 bg-[#F7D9CE]/40 rounded-2xl border border-[#F7D9CE] shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold uppercase text-[#5D2417]" data-i18n="kpiFailed">Failed to Incubate</span>
+            <span class="material-symbols-outlined text-base text-[#BA1A1A]">report_problem</span>
+          </div>
+          <div class="text-xl font-extrabold text-[#BA1A1A] mt-1" id="incTotalFailed">70</div>
+          <div class="text-[10px] font-bold text-[#5D2417]" id="incSurvivalPct">94.2% Survival</div>
+        </div>
+      </div>
+
+      <!-- Dynamic Incubation Batch Cards -->
+      <div id="incubationCardsContainer" class="space-y-3"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SCREEN 3: POLYHOUSE MONITOR                               -->
+    <!-- ========================================================= -->
+    <section id="screen-monitor" class="screen-view px-4 py-4 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <button onclick="switchScreen('home')" class="w-9 h-9 rounded-full bg-[#F5F4EF] border border-[#D9DCD2] flex items-center justify-center text-[#1B1C18]">
+            <span class="material-symbols-outlined text-xl">arrow_back</span>
+          </button>
+          <div>
+            <h1 class="text-xl font-extrabold text-[#1B1C18]" data-i18n="monTitle">Polyhouse Monitor</h1>
+            <div class="text-xs text-[#5B6055]" id="monLastLoggedBy">Logged by: Sapan Thakur</div>
+          </div>
+        </div>
+        <button onclick="openSensorModal()" class="px-3 py-1.5 bg-[#2E5A36] text-white rounded-full text-xs font-bold flex items-center gap-1 shadow-sm">
+          <span class="material-symbols-outlined text-sm">edit</span>
+          <span data-i18n="editSensors">Log Climate</span>
+        </button>
+      </div>
+
+      <!-- Polyhouse 1 & 2 Selector Tabs -->
+      <div class="flex gap-2">
+        <button id="monBtnPh1" onclick="selectMonPolyhouse('Polyhouse 1')" class="flex-1 py-2.5 px-3 bg-[#2E5A36] text-white rounded-2xl text-xs font-bold shadow-sm">
+          ● Polyhouse 1 (Fruiting)
+        </button>
+        <button id="monBtnPh2" onclick="selectMonPolyhouse('Polyhouse 2')" class="flex-1 py-2.5 px-3 bg-white text-[#5B6055] rounded-2xl text-xs font-semibold border border-[#D9DCD2]">
+          Polyhouse 2 (Pinning)
+        </button>
+      </div>
+
+      <!-- Automatic Drift Alert Banner -->
+      <div id="monDriftAlert" class="hidden p-3 bg-[#BA1A1A] text-white rounded-2xl flex items-start gap-2.5 shadow-md">
+        <span class="material-symbols-outlined text-xl shrink-0">warning</span>
+        <div class="text-xs">
+          <div class="font-extrabold uppercase tracking-wide" data-i18n="driftAlert">MICROCLIMATE DRIFT ALERT</div>
+          <div id="monDriftMsg" class="text-white/95 mt-0.5">Sensor reading outside configured target range!</div>
+        </div>
+      </div>
+
+      <!-- Relative Humidity Hero Card -->
+      <div class="p-4 bg-white rounded-2xl border border-[#EFECE5] shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[#2E5A36]">humidity_high</span>
+            <span class="text-sm font-bold text-[#1B1C18]" data-i18n="relHumidity">Relative Humidity</span>
+          </div>
+          <span id="monRhBadge" class="px-2.5 py-0.5 bg-[#D4E8D7] text-[#0F2013] text-[11px] font-bold rounded-full">Optimal (85–90%)</span>
+        </div>
+        <div class="flex items-baseline justify-between">
+          <div class="text-4xl font-extrabold text-[#1B1C18]"><span id="monRhVal">88.4</span> <span class="text-lg font-bold text-[#5B6055]">% RH</span></div>
+          <div class="text-right text-[11px] text-[#5B6055]" id="monRhTargetText">Target: 85% – 90%</div>
+        </div>
+        <div class="w-full h-10 overflow-hidden rounded-xl bg-gradient-to-t from-[#D4E8D7]/50 to-transparent flex items-end">
+          <svg viewBox="0 0 300 40" class="w-full h-8 stroke-[#2E5A36] fill-none stroke-[2.5]">
+            <path d="M0,25 Q35,5 75,20 T150,18 T225,24 T300,15" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- 2x2 Telemetry Cards -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="p-3.5 bg-white rounded-2xl border border-[#EFECE5] shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="material-symbols-outlined text-[#5A4634]">thermostat</span>
+            <span id="monTempDot" class="w-2.5 h-2.5 rounded-full bg-[#2E5A36]"></span>
+          </div>
+          <div class="text-2xl font-extrabold text-[#1B1C18] mt-1"><span id="monTempVal">18.2</span> <span class="text-xs font-bold text-[#5B6055]">°C</span></div>
+          <div class="text-xs text-[#5B6055]" id="monTempTargetText">Target: 16–20°C</div>
+        </div>
+
+        <div class="p-3.5 bg-white rounded-2xl border border-[#EFECE5] shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="material-symbols-outlined text-[#2E5A36]">cloud</span>
+            <span id="monCo2Dot" class="w-2.5 h-2.5 rounded-full bg-[#2E5A36]"></span>
+          </div>
+          <div class="text-2xl font-extrabold text-[#1B1C18] mt-1"><span id="monCo2Val">920</span> <span class="text-xs font-bold text-[#5B6055]">ppm</span></div>
+          <div class="text-xs text-[#5B6055]">Target: &lt;1000 ppm</div>
+        </div>
+
+        <div class="p-3.5 bg-white rounded-2xl border border-[#EFECE5] shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="material-symbols-outlined text-[#4A7C59]">blur_on</span>
+            <span class="text-[10px] font-bold text-[#2E5A36] bg-[#D4E8D7] px-1.5 py-0.5 rounded">VPD</span>
+          </div>
+          <div class="text-2xl font-extrabold text-[#1B1C18] mt-1"><span id="monVpdVal">0.32</span> <span class="text-xs font-bold text-[#5B6055]">kPa</span></div>
+          <div class="text-xs text-[#5B6055]">Ideal: 0.25–0.45</div>
+        </div>
+
+        <div class="p-3.5 bg-white rounded-2xl border border-[#EFECE5] shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="material-symbols-outlined text-[#2E5A36]">airwave</span>
+            <span class="text-[10px] font-bold text-[#5B6055] bg-[#F5F4EF] px-1.5 py-0.5 rounded">FAE</span>
+          </div>
+          <div class="text-2xl font-extrabold text-[#1B1C18] mt-1"><span id="monAirVal">0.20</span> <span class="text-xs font-bold text-[#5B6055]">m/s</span></div>
+          <div class="text-xs text-[#5B6055]">Target: 0.15–0.30</div>
+        </div>
+      </div>
+
+      <!-- SVG Canopy Pinning Snapshot Card -->
+      <div class="p-3.5 bg-white rounded-2xl border border-[#EFECE5] shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-[#1B1C18]" data-i18n="canopySnapshot">Canopy Pinning Snapshot</span>
+          <div class="flex gap-1.5">
+            <button onclick="setMonStrain('DMRO-327')" id="mstrain-327" class="px-2.5 py-1 bg-[#2E5A36] text-white rounded-lg text-[11px] font-bold">DMRO-327</button>
+            <button onclick="setMonStrain('DMRO-356')" id="mstrain-356" class="px-2.5 py-1 bg-[#F5F4EF] text-[#5B6055] border border-[#D9DCD2] rounded-lg text-[11px] font-bold">DMRO-356</button>
+          </div>
+        </div>
+        <div class="relative rounded-xl overflow-hidden h-36 border border-[#EFECE5] bg-[#233326]">
+          <div id="monCanopySvgWrap" class="w-full h-full"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent p-3 flex flex-col justify-end">
+            <div class="text-white text-xs font-bold" id="monCanopyCaption">Polyhouse 1 • Strain DMRO-327 Canopy</div>
+            <div class="text-white/80 text-[10px]">Poplar Sawdust & Wood Chips • High Cap Density</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Equipment Toggles -->
+      <div class="p-3.5 bg-white rounded-2xl border border-[#EFECE5] shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-[#1B1C18]" data-i18n="equipControls">Equipment Controls</h3>
+          <span class="text-xs font-bold text-[#2E5A36]" id="monEquipLabel">Polyhouse 1</span>
+        </div>
+
+        <label class="flex items-center justify-between py-1.5 border-b border-[#F5F4EF] cursor-pointer">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[#2E5A36]">water</span>
+            <div>
+              <div class="text-xs font-bold text-[#1B1C18]">Ultrasonic Fogger</div>
+              <div class="text-[10px] text-[#5B6055]">Auto misting burst cycle (85–90% RH)</div>
+            </div>
+          </div>
+          <input type="checkbox" id="togFogger" onchange="toggleEquipment('fogger', this.checked)" class="accent-[#2E5A36] w-5 h-5 rounded cursor-pointer">
+        </label>
+
+        <label class="flex items-center justify-between py-1.5 border-b border-[#F5F4EF] cursor-pointer">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[#5A4634]">wb_incandescent</span>
+            <div>
+              <div class="text-xs font-bold text-[#1B1C18]">Fruiting LED Spectrum</div>
+              <div class="text-[10px] text-[#5B6055]">12h ON / 12h OFF cap pigmentation cycle</div>
+            </div>
+          </div>
+          <input type="checkbox" id="togLed" onchange="toggleEquipment('led', this.checked)" class="accent-[#2E5A36] w-5 h-5 rounded cursor-pointer">
+        </label>
+
+        <label class="flex items-center justify-between py-1 cursor-pointer">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[#0284C7]">air</span>
+            <div>
+              <div class="text-xs font-bold text-[#1B1C18]">Fresh Air Damper (FAE)</div>
+              <div class="text-[10px] text-[#5B6055]">Maintains CO₂ below 1000 ppm</div>
+            </div>
+          </div>
+          <input type="checkbox" id="togDamper" onchange="toggleEquipment('damper', this.checked)" class="accent-[#2E5A36] w-5 h-5 rounded cursor-pointer">
+        </label>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SCREEN 4: LOG HARVEST ('+' 1-GRAM PRECISION)              -->
+    <!-- ========================================================= -->
+    <section id="screen-harvest" class="screen-view px-4 py-4 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <button onclick="switchScreen('home')" class="w-9 h-9 rounded-full bg-[#F5F4EF] border border-[#D9DCD2] flex items-center justify-center text-[#1B1C18]">
+            <span class="material-symbols-outlined text-xl">arrow_back</span>
+          </button>
+          <div>
+            <h1 class="text-lg font-extrabold text-[#1B1C18]" data-i18n="logHarvestTitle">Log Harvest</h1>
+            <div class="text-xs text-[#5B6055]" data-i18n="logHarvestSub">1-Gram Precision • Poplar Sawdust & Chips</div>
+          </div>
+        </div>
+        <span class="px-2.5 py-1 bg-[#D4E8D7] text-[#0F2013] rounded-full text-[11px] font-extrabold">1g Scale</span>
+      </div>
+
+      <!-- Active Batch & Flush Selector -->
+      <div class="p-3.5 bg-[#F5F4EF] rounded-2xl border border-[#D9DCD2] space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-[#5B6055]" data-i18n="selectBatchLabel">ACTIVE POLYHOUSE BATCH</span>
+          <span id="harvBatchBadge" class="px-2 py-0.5 bg-[#D4E8D7] text-[#0F2013] text-[10px] font-bold rounded-full">Polyhouse 1 • DMRO-327</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <select id="harvBatchSelect" onchange="onHarvBatchChange()" class="col-span-2 px-3 py-2.5 bg-white rounded-xl border border-[#2E5A36]/40 text-xs font-extrabold text-[#1B1C18] focus:outline-none"></select>
+          <select id="harvFlushSelect" class="px-2.5 py-2.5 bg-white rounded-xl border border-[#D9DCD2] text-xs font-extrabold text-[#2E5A36] focus:outline-none">
+            <option value="1">Flush 1</option>
+            <option value="2">Flush 2</option>
+            <option value="3">Flush 3</option>
+            <option value="4">Flush 4</option>
+          </select>
+        </div>
+        <div class="text-[11px] text-[#5B6055]" id="harvBatchInfoLine">Active Blocks: 442 • Picked: 64,000 g / 80,000 g</div>
+      </div>
+
+      <!-- Worker Entries Header -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <h2 class="text-base font-extrabold text-[#1B1C18]" data-i18n="workerWeightsTitle">Harvester Weights (g)</h2>
+          <span id="harvEntryCount" class="w-6 h-6 rounded-full bg-[#D4E8D7] flex items-center justify-center text-xs font-bold text-[#0F2013]">2</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <select id="harvAddWorkerSelect" class="px-2.5 py-1.5 bg-white border border-[#D9DCD2] rounded-full text-xs font-bold text-[#1B1C18] max-w-[125px]"></select>
+          <button onclick="addWorkerToSession()" class="px-3 py-1.5 bg-[#2E5A36] text-white text-xs font-bold rounded-full flex items-center gap-1 active:scale-95 transition">
+            <span class="material-symbols-outlined text-sm">person_add</span>
+            <span data-i18n="addBtn">Add</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Dynamic Worker Cards -->
+      <div id="harvSessionContainer" class="space-y-3"></div>
+
+      <!-- Live Session Total Banner -->
+      <div class="p-4 bg-[#2E5A36] rounded-2xl text-white flex items-center justify-between shadow-md">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-2xl">scale</span>
+          </div>
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-white/80" data-i18n="sessionTotal">SESSION TOTAL HARVEST</div>
+            <div class="text-2xl font-extrabold leading-tight"><span id="harvSessionTotalG">0</span> <span class="text-sm font-normal">g</span></div>
+            <div class="text-xs font-bold text-[#A7F3D0]">(<span id="harvSessionTotalKg">0.000</span> kg)</div>
+          </div>
+        </div>
+        <div class="px-2.5 py-1.5 bg-white/20 rounded-xl text-right">
+          <div class="text-xs font-bold text-white" id="harvAvgBlock">+0.0 g</div>
+          <div class="text-[9px] text-white/85">per active block</div>
+        </div>
+      </div>
+
+      <!-- Fruiting Stage Selector -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-[#1B1C18]" data-i18n="fruitingStage">Fruiting Stage</h3>
+          <span class="text-xs font-bold text-[#2E5A36]" id="harvSelectedStageText">Mature Harvest</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <button type="button" onclick="selectHarvStage('Spawn Run', this)" class="hstage-btn py-2.5 px-3 bg-[#F5F4EF] rounded-xl border border-[#D9DCD2] flex items-center gap-2 text-[#5B6055] font-semibold">
+            <span class="material-symbols-outlined text-sm">radio_button_unchecked</span> Spawn Run
+          </button>
+          <button type="button" onclick="selectHarvStage('Browning', this)" class="hstage-btn py-2.5 px-3 bg-[#F5F4EF] rounded-xl border border-[#D9DCD2] flex items-center gap-2 text-[#5B6055] font-semibold">
+            <span class="material-symbols-outlined text-sm">radio_button_unchecked</span> Browning
+          </button>
+          <button type="button" onclick="selectHarvStage('Pinning', this)" class="hstage-btn py-2.5 px-3 bg-[#F5F4EF] rounded-xl border border-[#D9DCD2] flex items-center gap-2 text-[#5B6055] font-semibold">
+            <span class="material-symbols-outlined text-sm">radio_button_unchecked</span> Pinning
+          </button>
+          <button type="button" onclick="selectHarvStage('Mature Harvest', this)" class="hstage-btn py-2.5 px-3 bg-[#2E5A36] text-white rounded-xl font-bold flex items-center gap-2">
+            <span class="material-symbols-outlined text-sm">check_circle</span> Mature Harvest
+          </button>
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <button onclick="submitHarvest()" class="w-full py-4 bg-[#2E5A36] text-white rounded-2xl font-bold text-base flex items-center justify-center gap-2 shadow-lg active:scale-[0.98] transition">
+        <span class="material-symbols-outlined">check_circle</span>
+        <span><span data-i18n="submitHarvest">Submit Harvest Log</span> (<span id="harvSubmitG">0</span> g)</span>
+      </button>
+
+      <div class="text-center pb-2">
+        <button onclick="clearHarvestSession()" class="text-xs font-bold text-[#BA1A1A] hover:underline" data-i18n="clearWeights">Clear Session Weights (0 g)</button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SCREEN 5: POLYHOUSE BATCHES & LIFECYCLE                   -->
+    <!-- ========================================================= -->
+    <section id="screen-batches" class="screen-view px-4 py-4 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h1 class="text-xl font-extrabold text-[#1B1C18]" data-i18n="polyBatchesTitle">Polyhouse Batches</h1>
+          <div class="text-xs text-[#5B6055]" data-i18n="polyBatchesSub">Lineage, Flush Milestones & Block Loss</div>
+        </div>
+        <button id="btnNewPolyBatch" onclick="openPolyBatchModal()" class="admin-only px-3.5 py-2 bg-[#2E5A36] text-white rounded-full text-xs font-bold flex items-center gap-1 shadow-sm active:scale-95 transition">
+          <span class="material-symbols-outlined text-sm">add</span>
+          <span data-i18n="newPolyBatch">+ New Polyhouse Batch</span>
+        </button>
+      </div>
+
+      <!-- Worker View-Only Notice -->
+      <div id="batchesWorkerNotice" class="hidden p-3 bg-[#E8DFD8]/70 border border-[#5A4634]/25 rounded-2xl flex items-center gap-2 text-xs text-[#5A4634] font-bold">
+        <span class="material-symbols-outlined text-base">admin_panel_settings</span>
+        <span>View Only: Only Admin (Sapan Thakur) can create, re-edit IDs, or delete Polyhouse batches.</span>
+      </div>
+
+      <!-- Filter Chips -->
+      <div class="flex gap-2 overflow-x-auto no-scrollbar text-xs">
+        <button onclick="setBatchesFilter('all')" id="bflt-all" class="px-3 py-1.5 bg-[#2E5A36] text-white rounded-full font-bold whitespace-nowrap">All Batches</button>
+        <button onclick="setBatchesFilter('Polyhouse 1')" id="bflt-ph1" class="px-3 py-1.5 bg-[#F5F4EF] text-[#5B6055] rounded-full font-semibold border border-[#D9DCD2] whitespace-nowrap">Polyhouse 1</button>
+        <button onclick="setBatchesFilter('Polyhouse 2')" id="bflt-ph2" class="px-3 py-1.5 bg-[#F5F4EF] text-[#5B6055] rounded-full font-semibold border border-[#D9DCD2] whitespace-nowrap">Polyhouse 2</button>
+      </div>
+
+      <!-- Sub-tabs: Batches vs Block Loss Log -->
+      <div class="flex gap-2 bg-[#F5F4EF] p-1 rounded-2xl border border-[#D9DCD2]">
+        <button onclick="switchBatchesTab('cards')" id="btab-cards" class="flex-1 py-2 rounded-xl bg-[#2E5A36] text-white text-xs font-bold" data-i18n="activeBatchesTab">Active Batches</button>
+        <button onclick="switchBatchesTab('losses')" id="btab-losses" class="flex-1 py-2 rounded-xl text-[#5B6055] text-xs font-bold" data-i18n="lossLogTab">Block Loss Log</button>
+      </div>
+
+      <div id="polyBatchesCardsContainer" class="space-y-3"></div>
+
+      <div id="polyBatchesLossContainer" class="hidden space-y-3">
+        <div class="p-3.5 bg-[#F7D9CE]/50 rounded-2xl border border-[#F7D9CE] flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-extrabold text-[#5D2417]">Green Mold & Polyhouse Block Loss</div>
+            <div class="text-[11px] text-[#5D2417]/90 mt-0.5">Treat localized green mold with 10% hydrated lime solution; log discarded blocks to keep g/block yield accurate.</div>
+          </div>
+          <button onclick="openLossModal()" class="admin-only px-3 py-2 bg-[#BA1A1A] text-white rounded-xl text-xs font-bold shrink-0 shadow-sm">+ Log Loss</button>
+        </div>
+        <div id="lossLogsList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SCREEN 6: WORKERS SHIFT ROSTER & LEADERBOARD              -->
+    <!-- ========================================================= -->
+    <section id="screen-workers" class="screen-view px-4 py-4 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-xl font-extrabold text-[#1B1C18]" data-i18n="workersTitle">Workers & Roster</h1>
+          <div class="text-xs text-[#5B6055]" data-i18n="workersSub">Quotas, Polyhouse Assignment & Leaderboard</div>
+        </div>
+        <button onclick="openSettingsModal()" class="admin-only px-3.5 py-2 bg-[#2E5A36] text-white rounded-full text-xs font-bold flex items-center gap-1 shadow-sm active:scale-95 transition">
+          <span class="material-symbols-outlined text-sm">manage_accounts</span>
+          <span>Manage PINs</span>
+        </button>
+      </div>
+
+      <!-- Shift Summary Card -->
+      <div class="p-4 bg-white rounded-2xl border border-[#EFECE5] shadow-sm grid grid-cols-3 gap-2 text-center">
+        <div class="p-2.5 bg-[#F5F4EF] rounded-xl">
+          <div class="text-[10px] text-[#5B6055] font-semibold" data-i18n="wTotalPicked">Total Picked</div>
+          <div class="text-sm font-extrabold text-[#1B1C18]" id="wSumPickedG">0 g</div>
+          <div class="text-[9px] text-[#2E5A36] font-bold" id="wSumPickedKg">(0.000 kg)</div>
+        </div>
+        <div class="p-2.5 bg-[#F5F4EF] rounded-xl">
+          <div class="text-[10px] text-[#5B6055] font-semibold" data-i18n="wTotalQuota">Shift Quota</div>
+          <div class="text-sm font-extrabold text-[#1B1C18]" id="wSumQuotaG">0 g</div>
+          <div class="text-[9px] text-[#5B6055]" id="wSumQuotaKg">(0.000 kg)</div>
+        </div>
+        <div class="p-2.5 bg-[#F5F4EF] rounded-xl">
+          <div class="text-[10px] text-[#5B6055] font-semibold" data-i18n="wActiveCrew">Active Crew</div>
+          <div class="text-lg font-extrabold text-[#2E5A36]" id="wRosterCount">4</div>
+          <div class="text-[9px] text-[#2E5A36] font-bold">Shift A</div>
+        </div>
+      </div>
+
+      <!-- Dynamic Ranked Worker Cards -->
+      <div id="workersCardsContainer" class="space-y-3"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SCREEN 7: SALES & GRADING                                 -->
+    <!-- ========================================================= -->
+    <section id="screen-sales" class="screen-view px-4 py-4 space-y-4">
+      <div class="flex items-center gap-2">
+        <button onclick="switchScreen('home')" class="w-9 h-9 rounded-full bg-[#F5F4EF] border border-[#D9DCD2] flex items-center justify-center text-[#1B1C18]">
+          <span class="material-symbols-outlined text-xl">arrow_back</span>
+        </button>
+        <div>
+          <h1 class="text-lg font-extrabold text-[#1B1C18]" data-i18n="salesTitle">Sales & Grading</h1>
+          <div class="text-xs text-[#5B6055]" data-i18n="salesSub">Fresh, Dried, Powder & RTF Block Valuation</div>
+        </div>
+      </div>
+
+      <!-- Total INR Revenue Card -->
+      <div class="p-4 bg-[#2E5A36] rounded-2xl text-white shadow-md space-y-1">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-white/80" data-i18n="totalRevenue">TOTAL FARM REVENUE</span>
+          <span class="px-2 py-0.5 bg-white/20 rounded-full text-[10px] font-bold">INR (₹)</span>
+        </div>
+        <div class="text-3xl font-extrabold" id="salesTotalInr">₹1,38,400</div>
+        <div class="text-xs text-[#A7F3D0]">Fresh (₹800/kg) • Dried (₹2,500/kg) • Powder (₹3,000/kg) • RTF (₹200/block)</div>
+      </div>
+
+      <!-- Log Sale / Grading Form -->
+      <div class="p-4 bg-white rounded-2xl border border-[#EFECE5] shadow-sm space-y-3">
+        <h2 class="text-sm font-extrabold text-[#1B1C18]" data-i18n="logSaleTitle">Log Product Grading / Sale</h2>
+
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div>
+            <label class="block font-bold text-[#5B6055] mb-1" data-i18n="prodCategory">Category</label>
+            <select id="saleCatSelect" onchange="onSaleCatChange()" class="w-full px-2.5 py-2 bg-[#F5F4EF] rounded-xl border border-[#D9DCD2] font-bold text-[#1B1C18]">
+              <option value="Fresh Shiitake">Fresh Shiitake (₹800/kg)</option>
+              <option value="Whole Dried">Whole Dried (₹2,500/kg)</option>
+              <option value="Shiitake Powder">Shiitake Powder (₹3,000/kg)</option>
+              <option value="RTF Blocks">RTF Blocks (₹200/block)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-[#5B6055] mb-1" data-i18n="sourceBatch">Batch / Source</label>
+            <select id="saleBatchSelect" class="w-full px-2.5 py-2 bg-[#F5F4EF] rounded-xl border border-[#D9DCD2] font-bold text-[#1B1C18]"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div>
+            <label class="block font-bold text-[#5B6055] mb-1" id="saleQtyLabel">Weight (grams)</label>
+            <input type="number" id="saleQtyInp" oninput="updateSalePreview()" placeholder="e.g. 5000" min="1" class="w-full px-3 py-2 bg-[#F5F4EF] rounded-xl border border-[#D9DCD2] font-extrabold text-sm">
+          </div>
+          <div>
+            <label class="block font-bold text-[#5B6055] mb-1" id="saleRateLabel">Rate (₹ / kg)</label>
+            <input type="number" id="saleRateInp" oninput="updateSalePreview()" value="800" min="1" class="w-full px-3 py-2 bg-[#F5F4EF] rounded-xl border border-[#D9DCD2] font-extrabold text-sm">
+          </div>
+        </div>
+
+        <div class="p-2.5 bg-[#F5F4EF] rounded-xl flex items-center justify-between text-xs">
+          <span class="font-semibold text-[#5B6055]" data-i18n="lineAmount">Calculated Amount:</span>
+          <span class="text-base font-extrabold text-[#2E5A36]" id="salePreviewInr">₹0</span>
+        </div>
+
+        <button onclick="recordSaleEntry()" class="w-full py-3 bg-[#2E5A36] text-white rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
+          <span class="material-symbols-outlined text-base">add_shopping_cart</span>
+          <span data-i18n="recordSaleBtn">Record Sale & Grading</span>
+        </button>
+      </div>
+
+      <!-- Category Breakdown & Recent Logs -->
+      <div id="salesBreakdownWrap" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- FIXED BOTTOM NAVIGATION BAR WITH CENTER '+' FAB           -->
+    <!-- ========================================================= -->
+    <nav class="fixed bottom-0 max-w-md w-full bg-[#FAF9F4]/95 backdrop-blur-md border-t border-[#EFECE5] px-1 py-2 flex items-center justify-around z-40">
+      <button onclick="switchScreen('home')" id="nav-home" class="nav-btn flex flex-col items-center text-[#2E5A36] text-[10px] font-bold w-16 py-0.5">
+        <span class="material-symbols-outlined text-2xl">dashboard</span>
+        <span data-i18n="navHome">Home</span>
+      </button>
+      <button onclick="switchScreen('incubation')" id="nav-incubation" class="nav-btn flex flex-col items-center text-[#5B6055] text-[10px] font-medium w-16 py-0.5">
+        <span class="material-symbols-outlined text-2xl">science</span>
+        <span data-i18n="navIncubation">Incubation</span>
+      </button>
+      <!-- Center Floating '+' Log Harvest Button -->
+      <button onclick="switchScreen('harvest')" aria-label="Log Harvest" class="w-13 h-13 p-3 bg-[#2E5A36] text-white rounded-full flex items-center justify-center -mt-6 shadow-lg shadow-[#2E5A36]/40 border-4 border-[#FAF9F4] active:scale-90 transition">
+        <span class="material-symbols-outlined text-2xl">add</span>
+      </button>
+      <button onclick="switchScreen('batches')" id="nav-batches" class="nav-btn flex flex-col items-center text-[#5B6055] text-[10px] font-medium w-16 py-0.5">
+        <span class="material-symbols-outlined text-2xl">inventory_2</span>
+        <span data-i18n="navBatches">Batches</span>
+      </button>
+      <button onclick="switchScreen('workers')" id="nav-workers" class="nav-btn flex flex-col items-center text-[#5B6055] text-[10px] font-medium w-16 py-0.5">
+        <span class="material-symbols-outlined text-2xl">group</span>
+        <span data-i18n="navWorkers">Workers</span>
+      </button>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- MODAL A: NEW / EDIT INCUBATION BATCH                      -->
+    <!-- ========================================================= -->
+    <div id="incubationModal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+      <div class="w-full max-w-md bg-[#FAF9F4] rounded-3xl border border-[#EFECE5] p-5 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between border-b border-[#EFECE5] pb-2.5">
+          <h3 id="incModalHeading" class="text-base font-extrabold text-[#1B1C18]">New Incubation Batch</h3>
+          <button onclick="closeIncubationModal()" class="w-8 h-8 rounded-full bg-[#F5F4EF] flex items-center justify-center text-[#5B6055]">
+            <span class="material-symbols-outlined text-lg">close</span>
+          </button>
+        </div>
+
+        <input type="hidden" id="incEditId">
+
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div>
+            <label class="block font-bold text-[#1B1C18] mb-1">Batch Code (Cascades) *</label>
+            <input type="text" id="incCodeInp" placeholder="INC-2026-03" class="w-full px-3 py-2 bg-white rounded-xl border border-[#D9DCD2] font-extrabold text-[#2E5A36]">
+          </div>
+          <div>
+            <label class="block font-bold text-[#1B1C18] mb-1">Inoculation Date *</label>
+            <input type="date" id="incDateInp" class="w-full px-2.5 py-2 bg-white rounded-xl border border-[#D9DCD2] font-semibold">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div>
+            <label class="block font-bold text-[#1B1C18] mb-1">Strain *</label>
+            <select id="incStrainSel" onchange="toggleIncCustomStrain()" class="w-full px-3 py-2 bg-white rounded-xl border border-[#D9DCD2] font-bold">
+              <option value="DMRO-327">DMRO-327</option>
+              <option value="DMRO-356">DMRO-356</option>
+              <option value="Custom">Custom Strain...</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-[#1B1C18] mb-1">Blocks Made *</label>
+            <input type="number" id="incMadeInp" value="500" min="1" oninput="updateIncPreview()" class="w-full px-3 py-2 bg-white rounded-xl border border-[#D9DCD2] font-extrabold">
+          </div>
+        </div>
+
+        <div id="incCustomStrainBox" class="hidden text-xs">
+          <label class="block font-bold text-[#1B1C18] mb-1">Custom Strain Code</label>
+          <input type="text" id="incCustomStrainInp" placeholder="Enter strain" class="w-full px-3 py-2 bg-white rounded-xl border border-[#D9DCD2] font-bold">
+        </div>
+
+        <div class="text-xs">
+          <label class="block font-bold text-[#1B1C18] mb-1">Substrate</label>
+          <input type="text" id="incSubstrateInp" value="Poplar Sawdust & Wood Chips" class="w-full px-3 py-2 bg-white rounded-xl border border-[#D9DCD2] font-semibold">
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div>
+            <label class="block font-bold text-[#BA1A1A] mb-1">Failed Blocks</label>
+            <input type="number" id="incFailedInp" value="0" min="0" oninput="updateIncPreview()" class="w-full px-3 py-2 bg-white rounded-xl border border-[#D9DCD2] font-bold text-[#BA1A1A]">
+          </div>
+          <div>
+            <label class="block font-bold text-[#5B6055] mb-1">Shifted Blocks</label>
+            <input type="number" id="incShiftedInp" value="0" min="0" oninput="updateIncPreview()" class="w-full px-3 py-2 bg-white rounded-xl border border-[#D9DCD2] font-bold">
+          </div>
+        </div>
+
+        <div class="p-2.5 bg-[#D4E8D7]/60 rounded-xl flex items-center justify-between text-xs">
+          <span class="font-bold text-[#0F2013]">Active in Incubation:</span>
+          <span class="text-base font-extrabold text-[#2E5A36]" id="incRemainingPreview">500 blocks</span>
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button onclick="saveIncubationBatch()" class="flex-1 py-3 bg-[#2E5A36] text-white rounded-xl font-bold text-xs shadow-md">Save Incubation Batch</button>
+          <button onclick="closeIncubationModal()" class="px-4 py-3 bg-[#F5F4EF] text-[#5B6055] rounded-xl font-bold text-xs">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL B: LOG INCUBATION FAILURE                           -->
+    <!-- ========================================================= -->
+    <div id="incFailModal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+      <div class="w-full max-w-md bg-[#FAF9F4] rounded-3xl border border-[#EFECE5] p-5 space-y-3 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-[#EFECE5] pb-2.5">
+          <h3 class="text-base font-extrabold text-[#BA1A1A]">Log Incubation Failure</h3>
+          <button onclick="closeIncFailModal()" class="w-8 h-8 rounded-full bg-[#F5F4EF] flex items-center justify-center text-[#5B6055]">
+            <span class="material-symbols-outlined text-lg">close</span>
+          </button>
+        </div>
+        <input type="hidden" id="incFailTargetId">
+        <div class="text-xs font-bold text-[#5B6055]" id="incFailHeaderSub">INC-2026-01</div>
+        <div class="space-y-2.5 text-xs">
+          <div>
+            <label class="block font-bold text-[#1B1C18] mb-1">Failure Reason</label>
+            <select id="incFailReasonSel" class="w-full px-3 py-2 bg-white rounded-xl border border-[#D9DCD2] font-bold">
+              <option value="Green Mold - 10% Hydrated Lime Treatment">Green Mold - 10% Hydrated Lime Treatment</option>
+              <option value="Bacterial Wet Spot">Bacterial Wet Spot</option>
+              <option value="Incomplete Colonization">Incomplete Colonization</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block font-bold text-[#1B1C18] mb-1">Blocks Lost</label>
+              <input type="number" id="incFailQtyInp" value="5" min="1" class="w-full px-3 py-2 bg-white rounded-xl border border-[#D9DCD2] font-extrabold">
+            </div>
+            <div class="col-span-2">
+              <label class="block font-bold text-[#1B1C18] mb-1">Notes</label>
+              <input type="text" id="incFailNoteInp" placeholder="e.g. Swabbed with 10% hydrated lime" class="w-full px-3 py-2 bg-white rounded-xl border border-[#D9DCD2]">
+            </div>
+          </div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button onclick="submitIncFailure()" class="flex-1 py-3 bg-[#BA1A1A] text-white rounded-xl font-bold text-xs shadow-md">Record Failure</button>
+          <button onclick="closeIncFailModal()" class="px-4 py-3 bg-[#F5F4EF] text-[#5B6055] rounded-xl font-bold text-xs">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL C: ONE-TAP SHIFT TO POLYHOUSE                       -->
+    <!-- ========================================================= -->
+    <div id="shiftModal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+      <div class="w-full max-w-md bg-[#FAF9F4] rounded-3xl border border-[#EFECE5] p-5 space-y-3 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-[#EFECE5] pb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[#2E5A36]">move_up</span>
+            <h3 class="text-base font-extrabold text-[#1B1C18]">Shift to Polyhouse</h3>
+          </div>
+          <button onclick="closeShiftModal()" class="w-8 h-8 rounded-full bg-[#F5F4EF] flex items-center justify-center text-[#5B6055]">
+            <span class="material-symbols-outlined text-lg">close</span>
+          </button>
+        </div>
+
+        <input type="hidden" id="shiftIncId">
+        <div class="p-3 bg-[#D4E8D7]/60 rounded-2xl text-xs flex justify-between items-center">
+          <div>
+            <div class="text-[10px] font-bold uppercase text-[#0F2013]">Source Incubation</div>
+            <div class="text-sm font-extrabold text-[#1B1C18]" id="shiftIncLabel">INC-2026-01</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] font-bold text-[#0F2013]">Available</div>
+            <div class="text-sm font-extrabold text-[#2E5A36]" id="shiftAvailLabel">330 blocks</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div>
+            <label class="block font-bold text-[#1B1C18] mb-1">Blocks to Move *</label>
+            <input type="number" id="shiftQtyInp" min="1" oninput="onShiftQtyInput()" class="w-full px-3 py-2 bg-white rounded-xl border border-[#2E5A36]/40 font-extrabold text-sm">
+          </div>
+          <div>
+            <label class="block font-bold text-[#1B1C18] mb-1">Polyhouse *</label>
+            <select id="shiftPolySel" class="w-full px-3 py-2 bg-white rounded-xl border border-[#D9DCD2] font-bold">
+              <option value="Polyhouse 1">Polyhouse 1</option>
+              <option value="Polyhouse 2">Polyhouse 2</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="text-xs space-y-2">
+          <label class="block font-bold text-[#1B1C18]">Destination Batch</label>
+          <select id="shiftActionMode" onchange="toggleShiftActionFields()" class="w-full px-3 py-2 bg-white rounded-xl border border-[#D9DCD2] font-bold">
+            <option value="new">Create New Linked Polyhouse Batch</option>
+            <option value="topup">Top-Up Existing Polyhouse Batch</option>
+          </select>
+
+          <div id="shiftNewFields" class="grid grid-cols-2 gap-2 pt-1">
+            <div>
+              <label class="block font-bold text-[#5B6055] mb-1">New Batch ID</label>
+              <input type="text" id="shiftNewIdInp" class="w-full px-3 py-2 bg-white rounded-xl border border-[#D9DCD2] font-extrabold">
+            </div>
+            <div>
+              <label class="block font-bold text-[#5B6055] mb-1">Target Yield (g)</label>
+              <input type="number" id="shiftNewTargetInp" step="100" class="w-full px-3 py-2 bg-white rounded-xl border border-[#D9DCD2] font-bold">
+            </div>
+          </div>
+
+          <div id="shiftTopupFields" class="hidden pt-1">
+            <label class="block font-bold text-[#5B6055] mb-1">Select Existing Batch</label>
+            <select id="shiftExistingBatchSel" class="w-full px-3 py-2 bg-white rounded-xl border border-[#D9DCD2] font-bold"></select>
+          </div>
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button onclick="confirmShiftToPolyhouse()" class="flex-1 py-3 bg-[#2E5A36] text-white rounded-xl font-bold text-xs shadow-md">Confirm Shift & Link</button>
+          <button onclick="closeShiftModal()" class="px-4 py-3 bg-[#F5F4EF] text-[#5B6055] rounded-xl font-bold text-xs">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL D: DIRECT RTF BLOCK SALE (RS. 200/BLOCK)            -->
+    <!-- ========================================================= -->
+    <div id="rtfModal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+      <div class="w-full max-w-md bg-[#FAF9F4] rounded-3xl border border-[#EFECE5] p-5 space-y-3 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-[#EFECE5] pb-2.5">
+          <h3 class="text-base font-extrabold text-[#1B1C18]">Direct RTF Block Sale</h3>
+          <button onclick="closeRtfModal()" class="w-8 h-8 rounded-full bg-[#F5F4EF] flex items-center justify-center text-[#5B6055]">
+            <span class="material-symbols-outlined text-lg">close</span>
+          </button>
+        </div>
+        <input type="hidden" id="rtfIncId">
+        <div class="p-2.5 bg-[#E8DFD8]/70 rounded-xl text-xs flex justify-between">
+          <span class="font-bold text-[#1B1C18]" id="rtfIncTitle">INC-2026-01</span>
+          <span class="font-extrabold text-[#2E5A36]" id="rtfAvailText">330 available</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div>
+            <label class="block font-bold text-[#1B1C18] mb-1">RTF Blocks Sold *</label>
+            <input type="number" id="rtfBlocksInp" value="10" min="1" oninput="updateRtfCalc()" class="w-full px-3 py-2 bg-white rounded-xl border border-[#D9DCD2] font-extrabold">
+          </div>
+          <div>
+            <label class="block font-bold text-[#1B1C18] mb-1">Rate (₹ / block)</label>
+            <input type="number" id="rtfRateInp" value="200" min="1" oninput="updateRtfCalc()" class="w-full px-3 py-2 bg-white rounded-xl border border-[#D9DCD2] font-extrabold">
+          </div>
+        </div>
+        <div class="p-3 bg-[#2E5A36] text-white rounded-xl flex justify-between items-center text-xs">
+          <span class="font-bold">RTF Sale Revenue:</span>
+          <span class="text-base font-extrabold" id="rtfTotalInr">₹2,000</span>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button onclick="submitRtfSale()" class="flex-1 py-3 bg-[#2E5A36] text-white rounded-xl font-bold text-xs shadow-md">Confirm Sale & Log Revenue</button>
+          <button onclick="closeRtfModal()" class="px-4 py-3 bg-[#F5F4EF] text-[#5B6055] rounded-xl font-bold text-xs">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL E: CREATE / EDIT POLYHOUSE BATCH                    -->
+    <!-- ========================================================= -->
+    <div id="polyBatchModal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+      <div class="w-full max-w-md bg-[#FAF9F4] rounded-3xl border border-[#EFECE5] p-5 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between border-b border-[#EFECE5] pb-2.5">
+          <h3 id="pbModalHeading" class="text-base font-extrabold text-[#1B1C18]">New Polyhouse Batch</h3>
+          <button onclick="closePolyBatchModal()" class="w-8 h-8 rounded-full bg-[#F5F4EF] flex items-center justify-center text-[#5B6055]">
+            <span class="material-symbols-outlined text-lg">close</span>
+          </button>
+        </div>
+        <input type="hidden" id="pbEditId">
+
+        <div class="p-2.5 bg-[#D4E8D7]/50 rounded-2xl border border-[#2E5A36]/20 text-xs">
+          <label class="block font-extrabold text-[#0F2013] mb-1">Source Incubation Batch Link</label>
+          <select id="pbSourceIncSel" onchange="onPbSourceChange()" class="w-full px-3 py-2 bg-white rounded-xl border border-[#2E5A36]/30 font-bold"></select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div>
+            <label class="block font-bold text-[#1B1C18] mb-1">Batch ID (Re-editable) *</label>
+            <input type="text" id="pbIdInp" placeholder="SH-106" class="w-full px-3 py-2 bg-white rounded-xl border border-[#D9DCD2] font-bold">
+          </div>
+          <div>
+            <label class="block font-bold text-[#1B1C18] mb-1">Polyhouse *</label>
+            <select id="pbPolySel" class="w-full px-3 py-2 bg-white rounded-xl border border-[#D9DCD2] font-bold">
+              <option value="Polyhouse 1">Polyhouse 1</option>
+              <option value="Polyhouse 2">Polyhouse 2</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div>
+            <label class="block font-bold text-[#1B1C18] mb-1">Strain</label>
+            <select id="pbStrainSel" class="w-full px-3 py-2 bg-white rounded-xl border border-[#D9DCD2] font-bold">
+              <option value="DMRO-327">DMRO-327</option>
+              <option value="DMRO-356">DMRO-356</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-[#1B1C18] mb-1">Current Flush</label>
+            <select id="pbFlushSel" class="w-full px-3 py-2 bg-white rounded-xl border border-[#D9DCD2] font-bold">
+              <option value="1">Flush 1</option>
+              <option value="2">Flush 2</option>
+              <option value="3">Flush 3</option>
+              <option value="4">Flush 4</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div>
+            <label class="block font-bold text-[#1B1C18] mb-1">Initial Blocks</label>
+            <input type="number" id="pbBlocksInp" value="400" min="1" class="w-full px-3 py-2 bg-white rounded-xl border border-[#D9DCD2] font-bold">
+          </div>
+          <div>
+            <label class="block font-bold text-[#1B1C18] mb-1">Target Yield (g)</label>
+            <input type="number" id="pbTargetGInp" value="80000" min="100" step="100" class="w-full px-3 py-2 bg-white rounded-xl border border-[#D9DCD2] font-bold">
+          </div>
+        </div>
+
+        <div class="text-xs">
+          <label class="block font-bold text-[#1B1C18] mb-1">Harvested Weight So Far (g)</label>
+          <input type="number" id="pbHarvestedGInp" value="0" min="0" step="1" class="w-full px-3 py-2 bg-white rounded-xl border border-[#D9DCD2] font-bold text-[#2E5A36]">
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button onclick="savePolyBatch()" class="flex-1 py-3 bg-[#2E5A36] text-white rounded-xl font-bold text-xs shadow-md">Save Polyhouse Batch</button>
+          <button onclick="closePolyBatchModal()" class="px-4 py-3 bg-[#F5F4EF] text-[#5B6055] rounded-xl font-bold text-xs">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL F: LOG POLYHOUSE BLOCK LOSS                         -->
+    <!-- ========================================================= -->
+    <div id="lossModal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+      <div class="w-full max-w-md bg-[#FAF9F4] rounded-3xl border border-[#EFECE5] p-5 space-y-3 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-[#EFECE5] pb-2.5">
+          <h3 class="text-base font-extrabold text-[#BA1A1A]">Log Polyhouse Block Loss</h3>
+          <button onclick="closeLossModal()" class="w-8 h-8 rounded-full bg-[#F5F4EF] flex items-center justify-center text-[#5B6055]">
+            <span class="material-symbols-outlined text-lg">close</span>
+          </button>
+        </div>
+        <div class="space-y-2.5 text-xs">
+          <div>
+            <label class="block font-bold text-[#1B1C18] mb-1">Select Polyhouse Batch *</label>
+            <select id="lossBatchSel" class="w-full px-3 py-2 bg-white rounded-xl border border-[#D9DCD2] font-bold"></select>
+          </div>
+          <div>
+            <label class="block font-bold text-[#1B1C18] mb-1">Loss Reason / Treatment</label>
+            <select id="lossReasonSel" class="w-full px-3 py-2 bg-white rounded-xl border border-[#D9DCD2] font-bold">
+              <option value="Green Mold - 10% Hydrated Lime Treatment">Green Mold - 10% Hydrated Lime Treatment</option>
+              <option value="Substrate Exhaustion / Spent">Substrate Exhaustion / Spent</option>
+              <option value="Insect / Fly Infestation">Insect / Fly Infestation</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block font-bold text-[#1B1C18] mb-1">Blocks Lost</label>
+              <input type="number" id="lossQtyInp" value="5" min="1" class="w-full px-3 py-2 bg-white rounded-xl border border-[#D9DCD2] font-extrabold">
+            </div>
+            <div class="col-span-2">
+              <label class="block font-bold text-[#1B1C18] mb-1">Notes</label>
+              <input type="text" id="lossNoteInp" placeholder="e.g. Treated shelf with 10% lime" class="w-full px-3 py-2 bg-white rounded-xl border border-[#D9DCD2]">
+            </div>
+          </div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button onclick="submitPolyLoss()" class="flex-1 py-3 bg-[#BA1A1A] text-white rounded-xl font-bold text-xs shadow-md">Deduct Blocks & Log</button>
+          <button onclick="closeLossModal()" class="px-4 py-3 bg-[#F5F4EF] text-[#5B6055] rounded-xl font-bold text-xs">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL G: ADD / EDIT WORKER                                -->
+    <!-- ========================================================= -->
+    <div id="workerModal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+      <div class="w-full max-w-md bg-[#FAF9F4] rounded-3xl border border-[#EFECE5] p-5 space-y-3 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-[#EFECE5] pb-2.5">
+          <h3 id="wModalHeading" class="text-base font-extrabold text-[#1B1C18]">Add Worker</h3>
+          <button onclick="closeWorkerModal()" class="w-8 h-8 rounded-full bg-[#F5F4EF] flex items-center justify-center text-[#5B6055]">
+            <span class="material-symbols-outlined text-lg">close</span>
+          </button>
+        </div>
+        <input type="hidden" id="wEditId">
+        <div class="space-y-2.5 text-xs">
+          <div>
+            <label class="block font-bold text-[#1B1C18] mb-1">Worker Name *</label>
+            <input type="text" id="wNameInp" placeholder="e.g. Anita Devi" class="w-full px-3 py-2 bg-white rounded-xl border border-[#D9DCD2] font-bold">
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-bold text-[#1B1C18] mb-1">Polyhouse</label>
+              <select id="wPolySel" class="w-full px-3 py-2 bg-white rounded-xl border border-[#D9DCD2] font-bold">
+                <option value="Polyhouse 1">Polyhouse 1</option>
+                <option value="Polyhouse 2">Polyhouse 2</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-[#1B1C18] mb-1">Daily Quota (g)</label>
+              <input type="number" id="wQuotaInp" value="35000" step="500" min="1000" class="w-full px-3 py-2 bg-white rounded-xl border border-[#D9DCD2] font-bold">
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold text-[#1B1C18] mb-1">Role / Bay</label>
+            <input type="text" id="wRoleInp" value="Harvester • Bay 03" class="w-full px-3 py-2 bg-white rounded-xl border border-[#D9DCD2]">
+          </div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button onclick="saveWorker()" class="flex-1 py-3 bg-[#2E5A36] text-white rounded-xl font-bold text-xs shadow-md">Save Worker</button>
+          <button onclick="closeWorkerModal()" class="px-4 py-3 bg-[#F5F4EF] text-[#5B6055] rounded-xl font-bold text-xs">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL H: EDIT POLYHOUSE SENSORS & TARGETS                 -->
+    <!-- ========================================================= -->
+    <div id="sensorModal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+      <div class="w-full max-w-md bg-[#FAF9F4] rounded-3xl border border-[#EFECE5] p-5 space-y-3 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-[#EFECE5] pb-2.5">
+          <h3 id="senModalTitle" class="text-base font-extrabold text-[#1B1C18]">Edit Polyhouse Sensors</h3>
+          <button onclick="closeSensorModal()" class="w-8 h-8 rounded-full bg-[#F5F4EF] flex items-center justify-center text-[#5B6055]">
+            <span class="material-symbols-outlined text-lg">close</span>
+          </button>
+        </div>
+        <div class="space-y-2.5 text-xs">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-bold text-[#1B1C18] mb-1">RH (%)</label>
+              <input type="number" step="0.1" id="senRhInp" class="w-full px-3 py-2 bg-white rounded-xl border border-[#D9DCD2] font-extrabold">
+            </div>
+            <div>
+              <label class="block font-bold text-[#1B1C18] mb-1">Temp (°C)</label>
+              <input type="number" step="0.1" id="senTempInp" class="w-full px-3 py-2 bg-white rounded-xl border border-[#D9DCD2] font-extrabold">
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block font-bold text-[#1B1C18] mb-1">CO₂ (ppm)</label>
+              <input type="number" step="10" id="senCo2Inp" class="w-full px-2.5 py-2 bg-white rounded-xl border border-[#D9DCD2] font-bold">
+            </div>
+            <div>
+              <label class="block font-bold text-[#1B1C18] mb-1">VPD (kPa)</label>
+              <input type="number" step="0.01" id="senVpdInp" class="w-full px-2.5 py-2 bg-white rounded-xl border border-[#D9DCD2] font-bold">
+            </div>
+            <div>
+              <label class="block font-bold text-[#1B1C18] mb-1">Air (m/s)</label>
+              <input type="number" step="0.01" id="senAirInp" class="w-full px-2.5 py-2 bg-white rounded-xl border border-[#D9DCD2] font-bold">
+            </div>
+          </div>
+          <div class="pt-1 border-t border-[#EFECE5] grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-semibold text-[#5B6055] mb-1">Target RH Min – Max (%)</label>
+              <div class="flex gap-1">
+                <input type="number" id="senRhMinInp" class="w-1/2 px-2 py-1.5 bg-white rounded-lg border border-[#D9DCD2] font-bold">
+                <input type="number" id="senRhMaxInp" class="w-1/2 px-2 py-1.5 bg-white rounded-lg border border-[#D9DCD2] font-bold">
+              </div>
+            </div>
+            <div>
+              <label class="block font-semibold text-[#5B6055] mb-1">Target Temp Min – Max (°C)</label>
+              <div class="flex gap-1">
+                <input type="number" id="senTempMinInp" class="w-1/2 px-2 py-1.5 bg-white rounded-lg border border-[#D9DCD2] font-bold">
+                <input type="number" id="senTempMaxInp" class="w-1/2 px-2 py-1.5 bg-white rounded-lg border border-[#D9DCD2] font-bold">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button onclick="saveSensors()" class="flex-1 py-3 bg-[#2E5A36] text-white rounded-xl font-bold text-xs shadow-md">Log Climate Reading</button>
+          <button onclick="closeSensorModal()" class="px-4 py-3 bg-[#F5F4EF] text-[#5B6055] rounded-xl font-bold text-xs">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL I: ADMIN SETTINGS, PINS MANAGER & GOOGLE SHEETS     -->
+    <!-- ========================================================= -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+      <div class="w-full max-w-md bg-[#FAF9F4] rounded-3xl border border-[#EFECE5] p-5 space-y-3.5 shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between border-b border-[#EFECE5] pb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[#2E5A36]">admin_panel_settings</span>
+            <h3 class="text-base font-extrabold text-[#1B1C18]">Admin Settings, PINs & Sync</h3>
+          </div>
+          <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-[#F5F4EF] flex items-center justify-center text-[#5B6055]">
+            <span class="material-symbols-outlined text-lg">close</span>
+          </button>
+        </div>
+
+        <!-- Admin & 7 Worker PIN Editor -->
+        <div class="p-3 bg-white rounded-2xl border border-[#EFECE5] space-y-2.5 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-[#1B1C18] uppercase tracking-wider text-[10px]">Admin & 7 Worker PINs</span>
+            <span class="text-[10px] font-bold text-[#2E5A36]">4-Digit PINs</span>
+          </div>
+          <div id="pinManagerList" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+          <button onclick="savePinAccounts()" class="w-full py-2.5 bg-[#2E5A36] text-white rounded-xl font-bold text-xs shadow-sm">Save All PINs & Quotas</button>
+        </div>
+
+        <div class="space-y-3 text-xs">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="font-bold text-[#1B1C18]">Apps Script Web App URL</label>
+              <span class="text-[10px] text-[#5B6055]" id="lastSyncLabel">Not synced</span>
+            </div>
+            <input type="url" id="gsUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2.5 bg-white rounded-xl border border-[#D9DCD2] text-xs">
+          </div>
+
+          <button onclick="saveGsUrl()" class="w-full py-2.5 bg-[#1B1C18] text-white rounded-xl font-bold text-xs">Save Web App URL</button>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="pushFullState()" class="py-2.5 bg-[#2E5A36] text-white rounded-xl font-bold text-xs flex items-center justify-center gap-1 shadow-sm">
+              <span class="material-symbols-outlined text-sm">cloud_upload</span> Push Full State
+            </button>
+            <button onclick="pullFullState()" class="py-2.5 bg-[#D4E8D7] text-[#0F2013] rounded-xl font-bold text-xs flex items-center justify-center gap-1">
+              <span class="material-symbols-outlined text-sm">cloud_download</span> Pull from Sheets
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="toggleCodeGsBox()" class="py-2.5 bg-white text-[#1B1C18] border border-[#D9DCD2] rounded-xl font-bold text-xs flex items-center justify-center gap-1">
+              <span class="material-symbols-outlined text-sm">code</span> Copy Updated Code.gs
+            </button>
+            <button onclick="exportAllCsv()" class="py-2.5 bg-white text-[#1B1C18] border border-[#D9DCD2] rounded-xl font-bold text-xs flex items-center justify-center gap-1">
+              <span class="material-symbols-outlined text-sm">download</span> Export CSV
+            </button>
+          </div>
+
+          <!-- Code.gs Viewer -->
+          <div id="codeGsBox" class="hidden p-3 bg-[#1B1C18] text-[#D4E8D7] rounded-2xl space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase text-white">Google Apps Script (Code.gs)</span>
+              <button onclick="copyCodeGs()" class="px-2.5 py-1 bg-[#2E5A36] text-white rounded text-[10px] font-bold">Copy Code.gs</button>
+            </div>
+            <pre id="codeGsText" class="text-[10px] overflow-x-auto leading-relaxed font-mono text-[#A7F3D0]">const TABS = {
+  Incubation_Batches: ['ID','Batch_Code','Inoculation_Date','Strain','Substrate','Blocks_Made','Failed_Blocks','Shifted_Blocks','Remaining_Active'],
+  Polyhouse_Batches: ['ID','Batch_Code','Source_Incubation_Code','Polyhouse','Strain','Substrate','Inoculation_Date','Initial_Blocks','Discarded_Blocks','Active_Blocks','Current_Flush','Target_Weight_g','Harvested_Weight_g'],
+  Climate_Logs: ['Timestamp','Polyhouse','RH_Pct','Temp_C','CO2_ppm','VPD_kPa','Airflow_ms','Logged_By'],
+  Harvest_Logs: ['Timestamp','Batch_Code','Source_Incubation','Flush','Stage','Total_g','Logged_By'],
+  Block_Losses: ['Date','Stage','Batch_Code','Blocks_Lost','Reason_Treatment','Logged_By'],
+  Sales_Logs: ['Timestamp','Category','Batch_Ref','Qty','Unit','Rate_INR','Revenue_INR','Logged_By'],
+  Raw_Backup: ['Updated_At','State_JSON']
+};
+
+function setupSheets() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  Object.keys(TABS).forEach(name => {
+    let sh = ss.getSheetByName(name) || ss.insertSheet(name);
+    if (sh.getLastRow() === 0) {
+      sh.appendRow(TABS[name]);
+      sh.getRange(1, 1, 1, TABS[name].length).setFontWeight('bold');
+    }
+  });
+  return ss;
+}
+
+function doGet(e) {
+  const ss = setupSheets();
+  const bk = ss.getSheetByName('Raw_Backup');
+  let saved = null;
+  if (bk && bk.getLastRow() >= 2) {
+    try { saved = JSON.parse(bk.getRange(2, 2).getValue()); } catch (err) {}
+  }
+  return ContentService.createTextOutput(JSON.stringify({ status: 'ok', app: 'ShiitakeLog', state: saved })).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const ss = setupSheets();
+  const body = JSON.parse(e.postData.contents);
+  const st = body.state || body;
+  const bk = ss.getSheetByName('Raw_Backup');
+  bk.clearContents();
+  bk.appendRow(TABS.Raw_Backup);
+  bk.appendRow([new Date().toISOString(), JSON.stringify(st)]);
+
+  function writeTab(name, rows) {
+    const sh = ss.getSheetByName(name);
+    sh.clearContents();
+    sh.appendRow(TABS[name]);
+    sh.getRange(1, 1, 1, TABS[name].length).setFontWeight('bold');
+    if (rows && rows.length) sh.getRange(2, 1, rows.length, TABS[name].length).setValues(rows);
+  }
+
+  writeTab('Incubation_Batches', (st.incubationBatches || []).map(b => [b.id, b.batchCode, b.inocDate, b.strain, b.substrate, b.blocksMade, b.failedBlocks, b.shiftedBlocks, Math.max(0, b.blocksMade - b.failedBlocks - b.shiftedBlocks)]));
+  writeTab('Polyhouse_Batches', (st.batches || []).map(b => [b.id, b.batchId, b.sourceIncubationCode || '', b.polyhouse, b.strain, b.substrate, b.inocDate, b.initialBlocks, b.discardedBlocks, Math.max(0, b.initialBlocks - b.discardedBlocks), b.flush, b.targetG, b.harvestedG]));
+  writeTab('Climate_Logs', (st.climateLogs || []).map(c => [c.timestamp, c.polyhouse, c.rh, c.temp, c.co2, c.vpd, c.air, c.loggedBy || '']));
+  writeTab('Harvest_Logs', (st.harvestLogs || []).map(h => [h.timestamp, h.batchId, h.sourceIncubationCode || '', h.flush || 1, h.stage, h.totalG, h.loggedBy || '']));
+  writeTab('Block_Losses', (st.discardLogs || []).map(d => [d.date, d.stage, d.batchId, d.count, d.reason + ' (' + (d.notes || '') + ')', d.loggedBy || '']));
+  writeTab('Sales_Logs', (st.salesLogs || []).map(s => [s.timestamp || '', s.category, s.batchId, s.qty, s.unit, s.rate, s.revenue, s.loggedBy || '']));
+
+  return ContentService.createTextOutput(JSON.stringify({ status: 'ok', synced: true })).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+          </div>
+
+          <div class="pt-2 border-t border-[#EFECE5] flex justify-between items-center">
+            <span class="text-[11px] text-[#5B6055]">Restore default sample data?</span>
+            <button onclick="resetSampleData()" class="text-[11px] font-bold text-[#BA1A1A] hover:underline">Reset Sample Data</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Non-intrusive Toast Banner -->
+    <div id="toastBox" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 bg-[#1B1C18] text-white text-xs font-bold rounded-full shadow-xl flex items-center gap-2 whitespace-nowrap">
+      <span class="material-symbols-outlined text-sm text-[#6EE7B7]">check_circle</span>
+      <span id="toastText">Saved</span>
+    </div>
+
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- SAFE VANILLA JAVASCRIPT ENGINE WITH IN-MEMORY FALLBACK    -->
+  <!-- ========================================================= -->
+  <script>
+    // Safe Storage Wrapper (prevents SecurityError in sandboxed iframes)
+    const SafeStore = (function() {
+      let memCache = {};
+      return {
+        getItem: function(k) {
+          try {
+            return window.localStorage.getItem(k);
+          } catch (e) {
+            return Object.prototype.hasOwnProperty.call(memCache, k) ? memCache[k] : null;
+          }
+        },
+        setItem: function(k, v) {
+          memCache[k] = v;
+          try {
+            window.localStorage.setItem(k, v);
+          } catch (e) {
+            // Silently fall back to in-memory store
+          }
+        },
+        removeItem: function(k) {
+          delete memCache[k];
+          try {
+            window.localStorage.removeItem(k);
+          } catch (e) {}
+        }
+      };
+    })();
+
+    // Built-in Offline SVG Illustrations & Avatars
+    const SVGS = {
+      ramesh: '<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" fill="#D4E8D7"/><circle cx="40" cy="31" r="15" fill="#8D5B4C"/><path d="M25,27 Q40,14 55,27 Q53,18 40,17 Q27,18 25,27 Z" fill="#1B1C18"/><path d="M16,74 C16,55 64,55 64,74" fill="#2E5A36"/><circle cx="35" cy="30" r="1.5" fill="#1B1C18"/><circle cx="45" cy="30" r="1.5" fill="#1B1C18"/><path d="M36,36 Q40,39 44,36" stroke="#1B1C18" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>',
+      sunita: '<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" fill="#F7D9CE"/><circle cx="40" cy="32" r="14.5" fill="#A46B56"/><path d="M24,34 Q24,15 40,15 Q56,15 56,34 Q52,22 40,22 Q28,22 24,34 Z" fill="#231F20"/><path d="M16,74 C16,55 64,55 64,74" fill="#5A4634"/><circle cx="35" cy="31" r="1.5" fill="#1B1C18"/><circle cx="45" cy="31" r="1.5" fill="#1B1C18"/><circle cx="40" cy="27" r="1.2" fill="#BA1A1A"/><path d="M36,37 Q40,40 44,37" stroke="#1B1C18" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>',
+      worker: '<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" fill="#E8DFD8"/><circle cx="40" cy="31" r="14" fill="#9A6652"/><path d="M18,74 C18,56 62,56 62,74" fill="#4A7C59"/></svg>',
+      pinning: '<svg viewBox="0 0 240 130" class="w-full h-full"><rect width="240" height="130" fill="#2A382C"/><rect x="20" y="55" width="200" height="65" rx="14" fill="#5A3D2B"/><g transform="translate(55,42)"><rect x="8" y="10" width="6" height="14" fill="#EAE2D6"/><ellipse cx="11" cy="10" rx="13" ry="8" fill="#7C5238"/></g><g transform="translate(105,30)"><rect x="11" y="14" width="8" height="18" fill="#EAE2D6"/><ellipse cx="15" cy="13" rx="18" ry="11" fill="#69422B"/></g><g transform="translate(160,44)"><rect x="7" y="9" width="6" height="13" fill="#EAE2D6"/><ellipse cx="10" cy="9" rx="12" ry="7" fill="#85583C"/></g></svg>',
+      caps: '<svg viewBox="0 0 240 130" class="w-full h-full"><rect width="240" height="130" fill="#3B2E25"/><rect x="12" y="12" width="216" height="106" rx="14" fill="#4E3D31" stroke="#7A6250" stroke-width="3"/><circle cx="65" cy="52" r="24" fill="#6B442A"/><circle cx="122" cy="48" r="26" fill="#593620"/><circle cx="176" cy="56" r="22" fill="#754B30"/><circle cx="92" cy="88" r="21" fill="#633D24"/><circle cx="150" cy="88" r="23" fill="#70472C"/></svg>'
+    };
+
+    // Bilingual Dictionary (English / हिंदी)
+    const DICT = {
+      en: {
+        brandSub: 'FARM OS • 1G SCALE',
+        topClimate: 'Climate',
+        topSales: 'Sales',
+        navHome: 'Home',
+        navIncubation: 'Incubation',
+        navBatches: 'Batches',
+        navWorkers: 'Workers',
+        activeSectors: 'ACTIVE SECTORS',
+        poly12Operating: 'Polyhouse 1 & Polyhouse 2',
+        incubBtn: 'Incubation',
+        shiftMetrics: 'Shift Metrics',
+        gramLive: '1G LIVE TELEMETRY',
+        todaysHarvest: "Today's Harvest",
+        blocksUnit: 'Blocks',
+        activeIncubBlocks: 'Active Incubation',
+        activePolyBlocks: 'Polyhouse Blocks',
+        avgFlushYield: 'Avg Flush Yield',
+        flush2Title: 'Flush 2 Hydration & Re-Soak Protocol',
+        flush2Body: 'Rest blocks 14–21 days after Flush 1, spray water 5–6×/day for 4–5 days, and weigh blocks before starting a 12–24 hr cold water re-soak if needed to induce pinning.',
+        livePolyProgress: 'Live Polyhouse Batches',
+        poplarDesc: 'Linked to Incubation Source • Poplar Sawdust & Wood Chips',
+        viewAll: 'All',
+        incubConsoleTitle: 'Incubation Console',
+        incubConsoleSub: 'Spawn Run, Failures & Shift to Polyhouses',
+        newIncubBatch: '+ New Incubation Batch',
+        kpiMade: 'Total Made',
+        kpiActiveInc: 'Active in Incubation',
+        kpiShifted: 'Shifted to Polyhouses',
+        kpiFailed: 'Failed to Incubate',
+        monTitle: 'Polyhouse Monitor',
+        editSensors: 'Log Climate',
+        driftAlert: 'MICROCLIMATE DRIFT ALERT',
+        relHumidity: 'Relative Humidity',
+        canopySnapshot: 'Canopy Pinning Snapshot',
+        equipControls: 'Equipment Controls',
+        logHarvestTitle: 'Log Harvest',
+        logHarvestSub: '1-Gram Precision • Poplar Sawdust & Chips',
+        selectBatchLabel: 'ACTIVE POLYHOUSE BATCH',
+        workerWeightsTitle: 'Harvester Weights (g)',
+        addBtn: 'Add',
+        sessionTotal: 'SESSION TOTAL HARVEST',
+        fruitingStage: 'Fruiting Stage',
+        submitHarvest: 'Submit Harvest Log',
+        clearWeights: 'Clear Session Weights (0 g)',
+        polyBatchesTitle: 'Polyhouse Batches',
+        polyBatchesSub: 'Lineage, Flush Milestones & Block Loss',
+        newPolyBatch: '+ New Polyhouse Batch',
+        activeBatchesTab: 'Active Batches',
+        lossLogTab: 'Block Loss Log',
+        workersTitle: 'Workers & Roster',
+        workersSub: 'Quotas, Polyhouse Assignment & Leaderboard',
+        wTotalPicked: 'Total Picked',
+        wTotalQuota: 'Shift Quota',
+        wActiveCrew: 'Active Crew',
+        salesTitle: 'Sales & Grading',
+        salesSub: 'Fresh, Dried, Powder & RTF Block Valuation',
+        totalRevenue: 'TOTAL FARM REVENUE',
+        logSaleTitle: 'Log Product Grading / Sale',
+        prodCategory: 'Category',
+        sourceBatch: 'Batch / Source',
+        lineAmount: 'Calculated Amount:',
+        recordSaleBtn: 'Record Sale & Grading'
+      },
+      hi: {
+        brandSub: 'फार्म ओएस • 1 ग्राम स्केल',
+        topClimate: 'जलवायु',
+        topSales: 'बिक्री',
+        navHome: 'होम',
+        navIncubation: 'इनक्यूबेशन',
+        navBatches: 'बैच',
+        navWorkers: 'वर्कर',
+        activeSectors: 'सक्रिय सेक्टर',
+        poly12Operating: 'पॉलीहाउस 1 और पॉलीहाउस 2',
+        incubBtn: 'इनक्यूबेशन',
+        shiftMetrics: 'शिफ्ट मेट्रिक्स',
+        gramLive: '1 ग्राम लाइव टेलीमेट्री',
+        todaysHarvest: 'आज की तुड़ाई',
+        blocksUnit: 'ब्लॉक्स',
+        activeIncubBlocks: 'सक्रिय इनक्यूबेशन',
+        activePolyBlocks: 'पॉलीहाउस ब्लॉक्स',
+        avgFlushYield: 'औसत फ्लश उपज',
+        flush2Title: 'फ्लश 2 हाइड्रेशन और री-सोक प्रोटोकॉल',
+        flush2Body: 'फ्लश 1 के बाद 14–21 दिन आराम दें, 4–5 दिन तक दिन में 5–6 बार पानी का छिड़काव करें और आवश्यकतानुसार 12–24 घंटे ठंडे पानी में भिगोएं।',
+        livePolyProgress: 'लाइव पॉलीहाउस बैच',
+        poplarDesc: 'इनक्यूबेशन स्रोत से जुड़ा • पॉपलर बुरादा और लकड़ी के चिप्स',
+        viewAll: 'सभी',
+        incubConsoleTitle: 'इनक्यूबेशन कंसोल',
+        incubConsoleSub: 'स्पॉन रन, विफल ब्लॉक्स और पॉलीहाउस शिफ्ट',
+        newIncubBatch: '+ नया इनक्यूबेशन बैच',
+        kpiMade: 'कुल बने ब्लॉक्स',
+        kpiActiveInc: 'इनक्यूबेशन में सक्रिय',
+        kpiShifted: 'पॉलीहाउस में शिफ्ट',
+        kpiFailed: 'खराब हुए ब्लॉक्स',
+        monTitle: 'पॉलीहाउस मॉनिटर',
+        editSensors: 'जलवायु लॉग करें',
+        driftAlert: 'माइक्रोक्लाइमेट चेतावनी',
+        relHumidity: 'सापेक्ष आर्द्रता (RH)',
+        canopySnapshot: 'कैनोपी पिनिंग दृश्य',
+        equipControls: 'उपकरण नियंत्रण',
+        logHarvestTitle: 'तुड़ाई लॉग करें',
+        logHarvestSub: '1-ग्राम सटीकता • पॉपलर बुरादा और चिप्स',
+        selectBatchLabel: 'सक्रिय पॉलीहाउस बैच',
+        workerWeightsTitle: 'वर्कर वजन (ग्राम)',
+        addBtn: 'जोड़ें',
+        sessionTotal: 'कुल सत्र तुड़ाई',
+        fruitingStage: 'फ्रूटिंग चरण',
+        submitHarvest: 'तुड़ाई दर्ज करें',
+        clearWeights: 'वजन रीसेट करें (0 g)',
+        polyBatchesTitle: 'पॉलीहाउस बैच',
+        polyBatchesSub: 'स्रोत लिंक, फ्लश और ब्लॉक नुकसान',
+        newPolyBatch: '+ नया पॉलीहाउस बैच',
+        activeBatchesTab: 'सक्रिय बैच',
+        lossLogTab: 'ब्लॉक नुकसान लॉग',
+        workersTitle: 'वर्कर और रोस्टर',
+        workersSub: 'कोटा, पॉलीहाउस और लीडरबोर्ड',
+        wTotalPicked: 'कुल तुड़ाई',
+        wTotalQuota: 'शिफ्ट कोटा',
+        wActiveCrew: 'सक्रिय टीम',
+        salesTitle: 'बिक्री और ग्रेडिंग',
+        salesSub: 'ताज़ा, सूखा, पाउडर और RTF ब्लॉक मूल्यांकन',
+        totalRevenue: 'कुल फार्म आय',
+        logSaleTitle: 'बिक्री / ग्रेडिंग दर्ज करें',
+        prodCategory: 'श्रेणी',
+        sourceBatch: 'बैच / स्रोत',
+        lineAmount: 'कुल राशि:',
+        recordSaleBtn: 'बिक्री दर्ज करें'
+      }
+    };
+
+    const STORE_KEY = 'shiitake_log_v1_state';
+    const DEFAULT_GS_URL = 'https://script.google.com/macros/s/AKfycbzNsrigvYsRC0xl0maCwKkE-cMuUKK_VlZ7XVk7k8S5m5oHJu4KyT3lTaHZQ-dFIvVm/exec';
+
+    const DEFAULT_ACCOUNTS = [
+      { id: 'u_admin', name: 'Sapan Thakur', role: 'admin', pin: '1234', polyhouse: 'All Sectors', roleTitle: 'Farm Owner • Admin', quotaG: 0, shiftG: 0, avatar: 'ramesh' },
+      { id: 'w1', name: 'Ramesh K.', role: 'worker', pin: '1111', polyhouse: 'Polyhouse 1', roleTitle: 'Shift Lead • Bay 03', quotaG: 35000, shiftG: 38600, avatar: 'ramesh' },
+      { id: 'w2', name: 'Sunita D.', role: 'worker', pin: '2222', polyhouse: 'Polyhouse 1', roleTitle: 'Harvester • Bay 04', quotaG: 35000, shiftG: 34200, avatar: 'sunita' },
+      { id: 'w3', name: 'Vikram S.', role: 'worker', pin: '3333', polyhouse: 'Polyhouse 2', roleTitle: 'Harvester • Bay 01', quotaG: 35000, shiftG: 26400, avatar: 'worker' },
+      { id: 'w4', name: 'Meena R.', role: 'worker', pin: '4444', polyhouse: 'Polyhouse 2', roleTitle: 'Harvester • Bay 02', quotaG: 35000, shiftG: 22800, avatar: 'worker' },
+      { id: 'w5', name: 'Anil T.', role: 'worker', pin: '5555', polyhouse: 'Polyhouse 1', roleTitle: 'Harvester • Bay 05', quotaG: 35000, shiftG: 19500, avatar: 'worker' },
+      { id: 'w6', name: 'Kavita P.', role: 'worker', pin: '6666', polyhouse: 'Polyhouse 2', roleTitle: 'Harvester • Bay 06', quotaG: 35000, shiftG: 21000, avatar: 'worker' },
+      { id: 'w7', name: 'Deepak M.', role: 'worker', pin: '7777', polyhouse: 'Polyhouse 1', roleTitle: 'Harvester • Bay 07', quotaG: 35000, shiftG: 18400, avatar: 'worker' }
+    ];
+
+    const INITIAL_STATE = {
+      lang: 'en',
+      currentUserId: null,
+      dashFilter: 'all',
+      batchesFilter: 'all',
+      highlightIncId: '',
+      monPolyhouse: 'Polyhouse 1',
+      monStrain: 'DMRO-327',
+      todayHarvestG: 142500,
+      gsUrl: DEFAULT_GS_URL,
+      lastSync: '',
+      accounts: JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS)),
+      polyhouses: {
+        'Polyhouse 1': {
+          rh: 88.4, temp: 18.2, co2: 920, vpd: 0.32, air: 0.20,
+          rhMin: 85, rhMax: 90, tempMin: 16, tempMax: 20,
+          fogger: true, led: true, damper: true, loggedBy: 'Sapan Thakur'
+        },
+        'Polyhouse 2': {
+          rh: 91.0, temp: 16.8, co2: 840, vpd: 0.24, air: 0.16,
+          rhMin: 88, rhMax: 95, tempMin: 14, tempMax: 18,
+          fogger: true, led: true, damper: true, loggedBy: 'Sapan Thakur'
+        }
+      },
+      climateLogs: [
+        { id: 'c1', timestamp: '2026-12-07 08:30', polyhouse: 'Polyhouse 1', rh: 88.4, temp: 18.2, co2: 920, vpd: 0.32, air: 0.20, loggedBy: 'Sapan Thakur' }
+      ],
+      incubationBatches: [
+        {
+          id: 'inc_1',
+          batchCode: 'INC-2026-01',
+          inocDate: '2026-09-12',
+          strain: 'DMRO-327',
+          substrate: 'Poplar Sawdust & Wood Chips',
+          blocksMade: 650,
+          failedBlocks: 20,
+          shiftedBlocks: 450
+        },
+        {
+          id: 'inc_2',
+          batchCode: 'INC-2026-02',
+          inocDate: '2026-10-05',
+          strain: 'DMRO-356',
+          substrate: 'Poplar Sawdust & Wood Chips',
+          blocksMade: 550,
+          failedBlocks: 15,
+          shiftedBlocks: 350
+        }
+      ],
+      batches: [
+        {
+          id: 'b_104',
+          batchId: 'SH-104',
+          sourceIncubationId: 'inc_1',
+          sourceIncubationCode: 'INC-2026-01',
+          polyhouse: 'Polyhouse 1',
+          strain: 'DMRO-327',
+          substrate: 'Poplar Sawdust & Wood Chips',
+          inocDate: '2026-10-20',
+          initialBlocks: 450,
+          discardedBlocks: 8,
+          targetG: 80000,
+          harvestedG: 64000,
+          flush: 2
+        },
+        {
+          id: 'b_105',
+          batchId: 'SH-105',
+          sourceIncubationId: 'inc_2',
+          sourceIncubationCode: 'INC-2026-02',
+          polyhouse: 'Polyhouse 2',
+          strain: 'DMRO-356',
+          substrate: 'Poplar Sawdust & Wood Chips',
+          inocDate: '2026-11-04',
+          initialBlocks: 350,
+          discardedBlocks: 7,
+          targetG: 70000,
+          harvestedG: 28500,
+          flush: 1
+        }
+      ],
+      harvestLogs: [
+        { id: 'h1', timestamp: '2026-12-07 09:30', batchId: 'SH-104', sourceIncubationCode: 'INC-2026-01', flush: 2, stage: 'Mature Harvest', totalG: 12400, loggedBy: 'Ramesh K.' }
+      ],
+      discardLogs: [
+        { id: 'd1', stage: 'Polyhouse', batchId: 'SH-104', reason: 'Green Mold - 10% Hydrated Lime Treatment', count: 8, notes: 'Isolated shelf B2 blocks; treated with 10% lime', date: '2d ago', loggedBy: 'Sapan Thakur' },
+        { id: 'd2', stage: 'Incubation', batchId: 'INC-2026-01', reason: 'Green Mold - 10% Hydrated Lime Treatment', count: 20, notes: 'Removed contaminated bags in rack 2', date: '5d ago', loggedBy: 'Sapan Thakur' }
+      ],
+      harvestSession: [
+        { workerId: 'w1', name: 'Ramesh K.', subtitle: 'Polyhouse 1 • Bay 03', avatar: 'ramesh', grade: 'Grade A Donko', grams: 4250 },
+        { workerId: 'w2', name: 'Sunita D.', subtitle: 'Polyhouse 1 • Bay 04', avatar: 'sunita', grade: 'Grade A Donko', grams: 3800 }
+      ],
+      selectedStage: 'Mature Harvest',
+      salesLogs: [
+        { id: 's1', timestamp: '2026-12-06', category: 'Fresh Shiitake', batchId: 'SH-104', qty: 68000, unit: 'g', rate: 800, revenue: 54400, loggedBy: 'Sapan Thakur' },
+        { id: 's2', timestamp: '2026-12-06', category: 'Whole Dried', batchId: 'SH-104', qty: 18000, unit: 'g', rate: 2500, revenue: 45000, loggedBy: 'Sapan Thakur' },
+        { id: 's3', timestamp: '2026-12-07', category: 'Shiitake Powder', batchId: 'SH-105', qty: 6000, unit: 'g', rate: 3000, revenue: 18000, loggedBy: 'Ramesh K.' },
+        { id: 's4', timestamp: '2026-12-07', category: 'RTF Blocks', batchId: 'INC-2026-02', qty: 105, unit: 'blocks', rate: 200, revenue: 21000, loggedBy: 'Sapan Thakur' }
+      ]
+    };
+
+    let state = (function() {
+      try {
+        const raw = SafeStore.getItem(STORE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            ...INITIAL_STATE,
+            ...parsed,
+            accounts: parsed.accounts && parsed.accounts.length >= 2 ? parsed.accounts : JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS)),
+            gsUrl: parsed.gsUrl || DEFAULT_GS_URL
+          };
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(INITIAL_STATE));
+    })();
+
+    function getCurrentUser() {
+      return state.accounts.find(a => a.id === state.currentUserId) || null;
+    }
+
+    function isAdmin() {
+      const u = getCurrentUser();
+      return u && u.role === 'admin';
+    }
+
+    function persist() {
+      SafeStore.setItem(STORE_KEY, JSON.stringify(state));
+    }
+
+    // Formatting & Navigation Helpers
+    function fmtG(val) {
+      return Math.round(Number(val) || 0).toLocaleString('en-IN');
+    }
+    function fmtKg(val) {
+      return ((Number(val) || 0) / 1000).toFixed(3);
+    }
+    function fmtInr(val) {
+      return '₹' + Math.round(Number(val) || 0).toLocaleString('en-IN');
+    }
+    function incRemaining(inc) {
+      return Math.max(0, (Number(inc.blocksMade) || 0) - (Number(inc.failedBlocks) || 0) - (Number(inc.shiftedBlocks) || 0));
+    }
+
+    function applyLang() {
+      const lang = state.lang === 'hi' ? 'hi' : 'en';
+      const dict = DICT[lang] || DICT.en;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      const btn = document.getElementById('langBtn');
+      if (btn) btn.textContent = lang === 'en' ? 'EN / हिंदी' : 'हिंदी / EN';
+    }
+
+    function toggleLanguage() {
+      state.lang = state.lang === 'en' ? 'hi' : 'en';
+      persist();
+      applyLang();
+      toast(state.lang === 'hi' ? 'भाषा: हिंदी' : 'Language: English');
+    }
+
+    function switchScreen(screenName) {
+      document.querySelectorAll('.screen-view').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById('screen-' + screenName);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.className = 'nav-btn flex flex-col items-center text-[#5B6055] text-[10px] font-medium w-16 py-0.5';
+      });
+      const activeNav = document.getElementById('nav-' + screenName);
+      if (activeNav) {
+        activeNav.className = 'nav-btn flex flex-col items-center text-[#2E5A36] text-[10px] font-bold w-16 py-0.5';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function jumpToIncubation(incId) {
+      state.highlightIncId = incId || '';
+      switchScreen('incubation');
+      renderIncubation();
+    }
+
+    function jumpToHarvest(batchId) {
+      switchScreen('harvest');
+      const sel = document.getElementById('harvBatchSelect');
+      if (sel && batchId) {
+        sel.value = batchId;
+        onHarvBatchChange();
+      }
+    }
+
+    // =========================================================
+    // PIN LOCK SCREEN & ROLE ENFORCEMENT ENGINE
+    // =========================================================
+    let enteredPin = '';
+    let selectedHintUserId = '';
+
+    function renderPinScreen() {
+      const chipsWrap = document.getElementById('pinUserChips');
+      chipsWrap.innerHTML = state.accounts.map(acc => {
+        const active = selectedHintUserId === acc.id;
+        const badge = acc.role === 'admin' ? 'ADMIN' : 'WORKER';
+        return `<button type="button" onclick="selectPinUserHint('${acc.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold border transition ${active ? 'bg-[#2E5A36] text-white border-[#2E5A36]' : 'bg-white text-[#1B1C18] border-[#D9DCD2]'}">${acc.name} (${badge})</button>`;
+      }).join('');
+      updatePinDots();
+    }
+
+    function selectPinUserHint(accId) {
+      selectedHintUserId = accId;
+      enteredPin = '';
+      document.getElementById('pinErrorMsg').textContent = '';
+      const acc = state.accounts.find(a => a.id === accId);
+      if (acc) {
+        document.getElementById('pinSelectedHint').textContent = `Enter 4-Digit PIN for ${acc.name} (${acc.role.toUpperCase()})`;
+      }
+      renderPinScreen();
+    }
+
+    function updatePinDots() {
+      for (let i = 0; i < 4; i++) {
+        const dot = document.getElementById('pdot-' + i);
+        if (dot) {
+          dot.className = i < enteredPin.length
+            ? 'w-4 h-4 rounded-full border-2 border-[#2E5A36] bg-[#2E5A36] scale-110 transition'
+            : 'w-4 h-4 rounded-full border-2 border-[#2E5A36] bg-transparent transition';
+        }
+      }
+    }
+
+    function pressPinKey(digit) {
+      if (enteredPin.length >= 4) return;
+      enteredPin += digit;
+      document.getElementById('pinErrorMsg').textContent = '';
+      updatePinDots();
+      if (enteredPin.length === 4) {
+        setTimeout(verifyPinCode, 120);
+      }
+    }
+
+    function backspacePin() {
+      enteredPin = enteredPin.slice(0, -1);
+      updatePinDots();
+    }
+
+    function clearPinInput() {
+      enteredPin = '';
+      document.getElementById('pinErrorMsg').textContent = '';
+      updatePinDots();
+    }
+
+    function verifyPinCode() {
+      let matched = null;
+      if (selectedHintUserId) {
+        const candidate = state.accounts.find(a => a.id === selectedHintUserId);
+        if (candidate && candidate.pin === enteredPin) matched = candidate;
+      }
+      if (!matched) {
+        matched = state.accounts.find(a => a.pin === enteredPin);
+      }
+      if (!matched) {
+        document.getElementById('pinErrorMsg').textContent = 'Invalid 4-Digit PIN. Try again.';
+        enteredPin = '';
+        updatePinDots();
+        return;
+      }
+      state.currentUserId = matched.id;
+      enteredPin = '';
+      persist();
+      document.getElementById('pinLockOverlay').classList.add('hidden');
+      applyRolePermissions();
+      renderAll();
+      toast(`Logged in as ${matched.name} (${matched.role.toUpperCase()})`);
+    }
+
+    function lockApp() {
+      state.currentUserId = null;
+      enteredPin = '';
+      selectedHintUserId = '';
+      persist();
+      document.getElementById('pinSelectedHint').textContent = 'Enter Admin or Worker PIN';
+      document.getElementById('pinErrorMsg').textContent = '';
+      document.getElementById('pinLockOverlay').classList.remove('hidden');
+      renderPinScreen();
+    }
+
+    function applyRolePermissions() {
+      const user = getCurrentUser();
+      const admin = isAdmin();
+      const badgeEl = document.getElementById('activeUserRoleBadge');
+      if (user && badgeEl) {
+        badgeEl.textContent = `${user.role.toUpperCase()} • ${user.name}`;
+        badgeEl.className = admin
+          ? 'text-[9px] font-extrabold text-[#2E5A36] uppercase tracking-wider truncate mt-0.5'
+          : 'text-[9px] font-extrabold text-[#5A4634] uppercase tracking-wider truncate mt-0.5';
+      }
+
+      // Show/Hide admin-only buttons
+      document.querySelectorAll('.admin-only').forEach(el => {
+        el.classList.toggle('hidden', !admin);
+      });
+      document.getElementById('topSettingsBtn').classList.toggle('hidden', !admin);
+      document.getElementById('incubWorkerNotice').classList.toggle('hidden', admin);
+      document.getElementById('batchesWorkerNotice').classList.toggle('hidden', admin);
+
+      // Lock sales rate editing for Workers (workers can log sales at fixed rates, Admin can override rates)
+      const rateInp = document.getElementById('saleRateInp');
+      if (rateInp) {
+        rateInp.readOnly = !admin;
+        rateInp.classList.toggle('opacity-70', !admin);
+      }
+
+      // If a worker logs in, default their harvest session to include themselves first
+      if (user && user.role === 'worker') {
+        const exists = state.harvestSession.some(s => s.workerId === user.id);
+        if (!exists) {
+          state.harvestSession.unshift({
+            workerId: user.id,
+            name: user.name,
+            subtitle: `${user.polyhouse} • ${user.roleTitle}`,
+            avatar: user.avatar || 'worker',
+            grade: 'Grade A Donko',
+            grams: 0
+          });
+        }
+      }
+    }
+
+    // Master Render
+    function renderAll() {
+      renderHeader();
+      renderHome();
+      renderIncubation();
+      renderMonitor();
+      renderHarvest();
+      renderBatches();
+      renderWorkers();
+      renderSales();
+    }
+
+    function renderHeader() {
+      const ph = state.polyhouses[state.monPolyhouse] || state.polyhouses['Polyhouse 1'];
+      document.getElementById('ribbonRh').textContent = ph.rh.toFixed(1) + '%';
+      document.getElementById('ribbonTemp').textContent = ph.temp.toFixed(1) + '°C';
+      const pill = document.getElementById('syncModePill');
+      pill.textContent = state.gsUrl ? 'SHEETS' : 'LOCAL';
+      pill.className = state.gsUrl
+        ? 'px-1.5 py-0.5 bg-[#2E5A36] text-white rounded text-[9px] font-extrabold cursor-pointer'
+        : 'px-1.5 py-0.5 bg-[#D4E8D7] text-[#0F2013] rounded text-[9px] font-extrabold cursor-pointer';
+    }
+
+    // SCREEN 1: HOME
+    function setDashFilter(val) {
+      state.dashFilter = val;
+      renderHome();
+    }
+
+    function renderHome() {
+      const admin = isAdmin();
+      const incActive = state.incubationBatches.reduce((s, i) => s + incRemaining(i), 0);
+      const polyActive = state.batches.reduce((s, b) => s + Math.max(0, b.initialBlocks - b.discardedBlocks), 0);
+      const totalRev = state.salesLogs.reduce((s, x) => s + (x.revenue || 0), 0);
+      const avgYield = state.batches.length
+        ? Math.round(state.batches.reduce((s, b) => s + Math.min(100, (b.harvestedG / Math.max(1, b.targetG)) * 100), 0) / state.batches.length)
+        : 0;
+
+      document.getElementById('dashIncubLine').textContent = `Incubation Room: ${fmtG(incActive)} active blocks`;
+      document.getElementById('dashHarvestG').textContent = fmtG(state.todayHarvestG);
+      document.getElementById('dashHarvestKg').textContent = `(${fmtKg(state.todayHarvestG)} kg)`;
+      document.getElementById('dashIncubBatchesBadge').textContent = `${state.incubationBatches.length} Batches`;
+      document.getElementById('dashIncubBlocks').textContent = fmtG(incActive);
+      document.getElementById('dashPolyBatchesBadge').textContent = `${state.batches.length} Active`;
+      document.getElementById('dashPolyBlocks').textContent = fmtG(polyActive);
+      document.getElementById('dashAvgYield').textContent = avgYield;
+      document.getElementById('dashRevSnippet').textContent = `${fmtInr(totalRev)} Sales`;
+
+      document.getElementById('dcount-all').textContent = state.batches.length;
+      document.getElementById('dcount-ph1').textContent = state.batches.filter(b => b.polyhouse === 'Polyhouse 1').length;
+      document.getElementById('dcount-ph2').textContent = state.batches.filter(b => b.polyhouse === 'Polyhouse 2').length;
+
+      const chips = {
+        'all': document.getElementById('dchip-all'),
+        'Polyhouse 1': document.getElementById('dchip-ph1'),
+        'Polyhouse 2': document.getElementById('dchip-ph2')
+      };
+      Object.entries(chips).forEach(([k, el]) => {
+        el.className = state.dashFilter === k
+          ? 'px-3 py-1.5 bg-[#2E5A36] text-white rounded-full font-bold whitespace-nowrap'
+          : 'px-3 py-1.5 bg-[#F5F4EF] text-[#5B6055] rounded-full font-semibold border border-[#D9DCD2] whitespace-nowrap';
+      });
+
+      const list = state.dashFilter === 'all' ? state.batches : state.batches.filter(b => b.polyhouse === state.dashFilter);
+      const wrap = document.getElementById('dashBatchCards');
+      if (!list.length) {
+        wrap.innerHTML = `<div class="p-4 bg-white rounded-2xl border border-[#EFECE5] text-center text-xs text-[#5B6055]">No batches in ${state.dashFilter}.</div>`;
+        return;
+      }
+
+      wrap.innerHTML = list.map(b => {
+        const active = Math.max(0, b.initialBlocks - b.discardedBlocks);
+        const pct = Math.min(100, Math.round((b.harvestedG / Math.max(1, b.targetG)) * 100));
+        const gPerBlk = active > 0 ? (b.harvestedG / active).toFixed(1) : '0.0';
+        const srcTag = b.sourceIncubationCode
+          ? `<button onclick="jumpToIncubation('${b.sourceIncubationId || ''}')" class="px-2 py-0.5 bg-[#E8DFD8] text-[#5A4634] text-[10px] font-extrabold rounded-full inline-flex items-center gap-0.5"><span class="material-symbols-outlined text-[11px]">account_tree</span> Source: ${b.sourceIncubationCode}</button>`
+          : '';
+
+        return `
+          <div class="p-3.5 bg-white rounded-2xl border border-[#EFECE5] shadow-sm space-y-2.5">
+            <div class="flex items-start gap-3">
+              <div class="w-14 h-14 rounded-xl overflow-hidden shrink-0 border border-[#EFECE5] bg-[#3B2E25]">
+                ${b.polyhouse === 'Polyhouse 1' ? SVGS.caps : SVGS.pinning}
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-[10px] font-bold text-[#5B6055] uppercase">Flush ${b.flush} / 4 • ${b.polyhouse}</span>
+                  <span class="px-2 py-0.5 bg-[#D4E8D7] text-[#0F2013] text-[10px] font-bold rounded-full">${b.strain}</span>
+                </div>
+                <div class="flex items-center justify-between gap-1 mt-0.5">
+                  <h3 class="text-base font-extrabold text-[#1B1C18]">Batch #${b.batchId}</h3>
+                  ${srcTag}
+                </div>
+                <div class="text-[10px] text-[#5B6055] mt-0.5">Active: <b class="text-[#1B1C18]">${active}</b>/${b.initialBlocks} blocks • <b class="text-[#2E5A36]">${gPerBlk} g/block</b></div>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] font-semibold">
+                <span class="text-[#5B6055]">Harvested</span>
+                <span class="text-[#1B1C18] font-bold">${fmtG(b.harvestedG)} g / ${fmtG(b.targetG)} g (${pct}%)</span>
+              </div>
+              <div class="w-full bg-[#EFECE5] rounded-full h-2 overflow-hidden">
+                <div class="bg-[#2E5A36] h-2 rounded-full" style="width: ${pct}%"></div>
+              </div>
+            </div>
+            <div class="pt-2 border-t border-[#EFECE5] flex items-center justify-between">
+              ${admin
+                ? `<button onclick="openLossModal('${b.id}')" class="text-[11px] font-bold text-[#BA1A1A] flex items-center gap-1"><span class="material-symbols-outlined text-sm">remove_circle_outline</span> Loss (${b.discardedBlocks})</button>`
+                : `<span class="text-[11px] font-semibold text-[#5B6055]">Loss: ${b.discardedBlocks} blocks</span>`}
+              <button onclick="jumpToHarvest('${b.id}')" class="px-3.5 py-1.5 bg-[#2E5A36] text-white text-xs font-bold rounded-xl flex items-center gap-1 shadow-sm active:scale-95 transition">
+                Weigh In <span class="material-symbols-outlined text-xs">arrow_forward</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // SCREEN 2: INCUBATION CONSOLE
+    function renderIncubation() {
+      const admin = isAdmin();
+      const list = state.incubationBatches;
+      const made = list.reduce((s, i) => s + (Number(i.blocksMade) || 0), 0);
+      const failed = list.reduce((s, i) => s + (Number(i.failedBlocks) || 0), 0);
+      const shifted = list.reduce((s, i) => s + (Number(i.shiftedBlocks) || 0), 0);
+      const active = list.reduce((s, i) => s + incRemaining(i), 0);
+      const surv = made > 0 ? (((made - failed) / made) * 100).toFixed(1) : '100.0';
+
+      document.getElementById('incTotalMade').textContent = fmtG(made);
+      document.getElementById('incTotalActive').textContent = fmtG(active);
+      document.getElementById('incTotalShifted').textContent = fmtG(shifted);
+      document.getElementById('incTotalFailed').textContent = fmtG(failed);
+      document.getElementById('incSurvivalPct').textContent = `${surv}% Survival`;
+
+      const container = document.getElementById('incubationCardsContainer');
+      if (!list.length) {
+        container.innerHTML = `<div class="p-5 bg-white rounded-2xl border border-[#EFECE5] text-center text-xs text-[#5B6055]">No incubation batches yet.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(inc => {
+        const rem = incRemaining(inc);
+        const m = Math.max(1, Number(inc.blocksMade) || 1);
+        const pShift = Math.min(100, Math.round(((inc.shiftedBlocks || 0) / m) * 100));
+        const pFail = Math.min(100 - pShift, Math.round(((inc.failedBlocks || 0) / m) * 100));
+        const pAct = Math.max(0, 100 - pShift - pFail);
+        const linked = state.batches.filter(pb => pb.sourceIncubationId === inc.id || pb.sourceIncubationCode === inc.batchCode);
+        const hi = state.highlightIncId === inc.id;
+
+        const adminControls = admin ? `
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="openIncubationModal('${inc.id}')" title="Re-Edit Incubation Batch ID & Details" class="px-2.5 h-8 rounded-xl bg-[#F5F4EF] text-[#1B1C18] flex items-center gap-1 border border-[#D9DCD2] text-[11px] font-bold">
+              <span class="material-symbols-outlined text-sm">edit</span> Re-Edit
+            </button>
+            <button onclick="deleteIncBatch('${inc.id}')" class="w-8 h-8 rounded-xl bg-[#F7D9CE]/60 text-[#BA1A1A] flex items-center justify-center">
+              <span class="material-symbols-outlined text-base">delete</span>
+            </button>
+          </div>
+        ` : `<span class="px-2 py-0.5 bg-[#F5F4EF] text-[#5B6055] rounded-full text-[10px] font-bold">Admin Only</span>`;
+
+        const actionFooter = admin ? `
+          <div class="grid grid-cols-3 gap-1.5 pt-1">
+            <button onclick="openShiftModal('${inc.id}')" ${rem <= 0 ? 'disabled' : ''} class="py-2 px-2 bg-[#2E5A36] disabled:opacity-40 text-white rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 shadow-sm active:scale-95 transition">
+              <span class="material-symbols-outlined text-sm">move_up</span> Shift
+            </button>
+            <button onclick="openIncFailModal('${inc.id}')" ${rem <= 0 ? 'disabled' : ''} class="py-2 px-2 bg-[#F7D9CE]/70 disabled:opacity-40 text-[#5D2417] rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 active:scale-95 transition">
+              <span class="material-symbols-outlined text-sm">report_problem</span> Failed
+            </button>
+            <button onclick="openRtfModal('${inc.id}')" ${rem <= 0 ? 'disabled' : ''} class="py-2 px-2 bg-[#E8DFD8] disabled:opacity-40 text-[#5A4634] rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 active:scale-95 transition">
+              <span class="material-symbols-outlined text-sm">storefront</span> RTF ₹200
+            </button>
+          </div>
+        ` : '';
+
+        return `
+          <div class="p-4 bg-white rounded-2xl ${hi ? 'border-2 border-[#2E5A36] ring-4 ring-[#D4E8D7]' : 'border border-[#EFECE5]'} shadow-sm space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-base font-extrabold text-[#1B1C18]">${inc.batchCode}</span>
+                  <span class="px-2 py-0.5 bg-[#D4E8D7] text-[#0F2013] text-[10px] font-bold rounded-full">${inc.strain}</span>
+                </div>
+                <div class="text-xs text-[#5B6055] font-medium">Inoculated: ${inc.inocDate}</div>
+                <div class="text-[11px] text-[#5A4634] font-semibold">${inc.substrate}</div>
+              </div>
+              ${adminControls}
+            </div>
+
+            <div class="grid grid-cols-4 gap-1.5 text-center bg-[#F5F4EF] p-2 rounded-xl text-[11px]">
+              <div>
+                <div class="text-[9px] font-bold text-[#5B6055] uppercase">Made</div>
+                <div class="font-extrabold text-[#1B1C18]">${inc.blocksMade}</div>
+              </div>
+              <div>
+                <div class="text-[9px] font-bold text-[#2E5A36] uppercase">Shifted</div>
+                <div class="font-extrabold text-[#2E5A36]">${inc.shiftedBlocks}</div>
+              </div>
+              <div>
+                <div class="text-[9px] font-bold text-[#BA1A1A] uppercase">Failed</div>
+                <div class="font-extrabold text-[#BA1A1A]">${inc.failedBlocks}</div>
+              </div>
+              <div class="bg-white rounded-lg py-0.5 border border-[#2E5A36]/20">
+                <div class="text-[9px] font-bold text-[#0F2013] uppercase">Active</div>
+                <div class="font-extrabold text-[#2E5A36]">${rem}</div>
+              </div>
+            </div>
+
+            <div class="w-full h-2 bg-[#EFECE5] rounded-full flex overflow-hidden">
+              <div class="bg-[#2E5A36]" style="width: ${pShift}%"></div>
+              <div class="bg-[#86EFAC]" style="width: ${pAct}%"></div>
+              <div class="bg-[#BA1A1A]" style="width: ${pFail}%"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+              <span class="font-bold text-[#5B6055]">Polyhouse Links:</span>
+              ${linked.length
+                ? linked.map(pb => `<span onclick="switchScreen('batches')" class="px-2 py-0.5 bg-[#E8DFD8] text-[#5A4634] font-extrabold rounded-full cursor-pointer">#${pb.batchId} (${pb.polyhouse})</span>`).join('')
+                : `<span class="text-[#5B6055] italic">None shifted yet</span>`}
+            </div>
+
+            ${actionFooter}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openIncubationModal(editId = '') {
+      if (!isAdmin()) { toast('Admin PIN required'); return; }
+      document.getElementById('incEditId').value = editId;
+      if (editId) {
+        const inc = state.incubationBatches.find(i => i.id === editId);
+        if (!inc) return;
+        document.getElementById('incModalHeading').textContent = `Edit ${inc.batchCode}`;
+        document.getElementById('incCodeInp').value = inc.batchCode;
+        document.getElementById('incDateInp').value = inc.inocDate;
+        document.getElementById('incMadeInp').value = inc.blocksMade;
+        document.getElementById('incFailedInp').value = inc.failedBlocks;
+        document.getElementById('incShiftedInp').value = inc.shiftedBlocks;
+        document.getElementById('incSubstrateInp').value = inc.substrate;
+        if (inc.strain === 'DMRO-327' || inc.strain === 'DMRO-356') {
+          document.getElementById('incStrainSel').value = inc.strain;
+          document.getElementById('incCustomStrainBox').classList.add('hidden');
+        } else {
+          document.getElementById('incStrainSel').value = 'Custom';
+          document.getElementById('incCustomStrainBox').classList.remove('hidden');
+          document.getElementById('incCustomStrainInp').value = inc.strain;
+        }
+      } else {
+        document.getElementById('incModalHeading').textContent = 'New Incubation Batch';
+        const num = String(state.incubationBatches.length + 1).padStart(2, '0');
+        document.getElementById('incCodeInp').value = `INC-2026-${num}`;
+        document.getElementById('incDateInp').value = new Date().toISOString().split('T')[0];
+        document.getElementById('incStrainSel').value = 'DMRO-327';
+        document.getElementById('incCustomStrainBox').classList.add('hidden');
+        document.getElementById('incMadeInp').value = 500;
+        document.getElementById('incFailedInp').value = 0;
+        document.getElementById('incShiftedInp').value = 0;
+        document.getElementById('incSubstrateInp').value = 'Poplar Sawdust & Wood Chips';
+      }
+      updateIncPreview();
+      document.getElementById('incubationModal').classList.remove('hidden');
+    }
+
+    function closeIncubationModal() { document.getElementById('incubationModal').classList.add('hidden'); }
+    function toggleIncCustomStrain() {
+      document.getElementById('incCustomStrainBox').classList.toggle('hidden', document.getElementById('incStrainSel').value !== 'Custom');
+    }
+    function updateIncPreview() {
+      const m = parseInt(document.getElementById('incMadeInp').value, 10) || 0;
+      const f = parseInt(document.getElementById('incFailedInp').value, 10) || 0;
+      const s = parseInt(document.getElementById('incShiftedInp').value, 10) || 0;
+      document.getElementById('incRemainingPreview').textContent = `${Math.max(0, m - f - s)} blocks`;
+    }
+
+    function saveIncubationBatch() {
+      if (!isAdmin()) { toast('Admin PIN required'); return; }
+      const editId = document.getElementById('incEditId').value;
+      const batchCode = document.getElementById('incCodeInp').value.trim();
+      if (!batchCode) { toast('Batch Code is required'); return; }
+      const sSel = document.getElementById('incStrainSel').value;
+      const strain = sSel === 'Custom' ? (document.getElementById('incCustomStrainInp').value.trim() || 'Custom') : sSel;
+
+      const data = {
+        batchCode,
+        inocDate: document.getElementById('incDateInp').value || new Date().toISOString().split('T')[0],
+        strain,
+        substrate: document.getElementById('incSubstrateInp').value.trim() || 'Poplar Sawdust & Wood Chips',
+        blocksMade: Math.max(1, parseInt(document.getElementById('incMadeInp').value, 10) || 100),
+        failedBlocks: Math.max(0, parseInt(document.getElementById('incFailedInp').value, 10) || 0),
+        shiftedBlocks: Math.max(0, parseInt(document.getElementById('incShiftedInp').value, 10) || 0)
+      };
+
+      if (editId) {
+        const idx = state.incubationBatches.findIndex(i => i.id === editId);
+        if (idx !== -1) {
+          const oldCode = state.incubationBatches[idx].batchCode;
+          state.incubationBatches[idx] = { ...state.incubationBatches[idx], ...data };
+
+          // Cascade re-edited Incubation Batch Code to all linked Polyhouse batches & historical logs
+          state.batches.forEach(pb => {
+            if (pb.sourceIncubationId === editId || pb.sourceIncubationCode === oldCode) {
+              pb.sourceIncubationId = editId;
+              pb.sourceIncubationCode = batchCode;
+              pb.strain = strain;
+              pb.substrate = data.substrate;
+              // If the Polyhouse batch ID itself was derived from oldCode, update it automatically
+              if (oldCode && pb.batchId.includes(oldCode)) {
+                const oldPolyId = pb.batchId;
+                pb.batchId = pb.batchId.replace(oldCode, batchCode);
+                cascadePolyBatchCode(oldPolyId, pb.batchId);
+              }
+            }
+          });
+
+          if (oldCode && oldCode !== batchCode) {
+            state.harvestLogs.forEach(h => { if (h.sourceIncubationCode === oldCode) h.sourceIncubationCode = batchCode; });
+            state.discardLogs.forEach(d => { if (d.batchId === oldCode) d.batchId = batchCode; });
+            state.salesLogs.forEach(s => { if (s.batchId === oldCode) s.batchId = batchCode; });
+          }
+        }
+        toast(`Updated ${batchCode} & cascaded to linked Polyhouse batches`);
+      } else {
+        state.incubationBatches.unshift({ id: 'inc_' + Date.now(), ...data });
+        toast(`Created ${batchCode}`);
+      }
+      persist();
+      closeIncubationModal();
+      renderAll();
+    }
+
+    function cascadePolyBatchCode(oldPolyCode, newPolyCode) {
+      if (!oldPolyCode || !newPolyCode || oldPolyCode === newPolyCode) return;
+      state.harvestLogs.forEach(h => { if (h.batchId === oldPolyCode) h.batchId = newPolyCode; });
+      state.discardLogs.forEach(d => { if (d.batchId === oldPolyCode) d.batchId = newPolyCode; });
+      state.salesLogs.forEach(s => { if (s.batchId === oldPolyCode) s.batchId = newPolyCode; });
+    }
+
+    function deleteIncBatch(id) {
+      if (!isAdmin()) { toast('Admin PIN required'); return; }
+      state.incubationBatches = state.incubationBatches.filter(i => i.id !== id);
+      persist();
+      renderAll();
+      toast('Incubation batch removed');
+    }
+
+    // Incubation Failure Modal
+    function openIncFailModal(incId) {
+      if (!isAdmin()) { toast('Admin PIN required'); return; }
+      const inc = state.incubationBatches.find(i => i.id === incId);
+      if (!inc) return;
+      document.getElementById('incFailTargetId').value = inc.id;
+      document.getElementById('incFailHeaderSub').textContent = `${inc.batchCode} • Active: ${incRemaining(inc)} blocks`;
+      document.getElementById('incFailQtyInp').value = Math.min(5, incRemaining(inc));
+      document.getElementById('incFailNoteInp').value = '';
+      document.getElementById('incFailModal').classList.remove('hidden');
+    }
+    function closeIncFailModal() { document.getElementById('incFailModal').classList.add('hidden'); }
+    function submitIncFailure() {
+      if (!isAdmin()) { toast('Admin PIN required'); return; }
+      const incId = document.getElementById('incFailTargetId').value;
+      const inc = state.incubationBatches.find(i => i.id === incId);
+      if (!inc) return;
+      const avail = incRemaining(inc);
+      const qty = parseInt(document.getElementById('incFailQtyInp').value, 10) || 0;
+      if (qty <= 0 || qty > avail) { toast(`Enter 1 to ${avail} blocks`); return; }
+      const reason = document.getElementById('incFailReasonSel').value;
+      const notes = document.getElementById('incFailNoteInp').value.trim() || 'Isolated in incubation room';
+      const user = getCurrentUser();
+
+      inc.failedBlocks = (Number(inc.failedBlocks) || 0) + qty;
+      state.discardLogs.unshift({
+        id: 'd_' + Date.now(),
+        stage: 'Incubation',
+        batchId: inc.batchCode,
+        reason,
+        count: qty,
+        notes,
+        date: 'Just now',
+        loggedBy: user ? user.name : 'Sapan Thakur'
+      });
+      persist();
+      closeIncFailModal();
+      renderAll();
+      toast(`Logged ${qty} failed blocks in ${inc.batchCode}`);
+    }
+
+    // Shift to Polyhouse Modal
+    function openShiftModal(incId) {
+      if (!isAdmin()) { toast('Admin PIN required'); return; }
+      const inc = state.incubationBatches.find(i => i.id === incId);
+      if (!inc) return;
+      const avail = incRemaining(inc);
+      document.getElementById('shiftIncId').value = inc.id;
+      document.getElementById('shiftIncLabel').textContent = `${inc.batchCode} (${inc.strain})`;
+      document.getElementById('shiftAvailLabel').textContent = `${avail} blocks`;
+
+      const defQty = Math.min(avail, 200);
+      document.getElementById('shiftQtyInp').max = avail;
+      document.getElementById('shiftQtyInp').value = defQty;
+      document.getElementById('shiftNewIdInp').value = `SH-${104 + state.batches.length} (${inc.batchCode})`;
+      document.getElementById('shiftNewTargetInp').value = defQty * 200;
+
+      document.getElementById('shiftExistingBatchSel').innerHTML = state.batches.map(b =>
+        `<option value="${b.id}">Batch #${b.batchId} (${b.polyhouse} • ${b.initialBlocks} blks)</option>`
+      ).join('');
+
+      document.getElementById('shiftActionMode').value = 'new';
+      toggleShiftActionFields();
+      document.getElementById('shiftModal').classList.remove('hidden');
+    }
+    function closeShiftModal() { document.getElementById('shiftModal').classList.add('hidden'); }
+    function onShiftQtyInput() {
+      const q = parseInt(document.getElementById('shiftQtyInp').value, 10) || 0;
+      document.getElementById('shiftNewTargetInp').value = q * 200;
+    }
+    function toggleShiftActionFields() {
+      const mode = document.getElementById('shiftActionMode').value;
+      document.getElementById('shiftNewFields').classList.toggle('hidden', mode !== 'new');
+      document.getElementById('shiftTopupFields').classList.toggle('hidden', mode !== 'topup');
+    }
+    function confirmShiftToPolyhouse() {
+      if (!isAdmin()) { toast('Admin PIN required'); return; }
+      const incId = document.getElementById('shiftIncId').value;
+      const inc = state.incubationBatches.find(i => i.id === incId);
+      if (!inc) return;
+      const avail = incRemaining(inc);
+      const qty = parseInt(document.getElementById('shiftQtyInp').value, 10) || 0;
+      if (qty <= 0 || qty > avail) { toast(`Enter 1 to ${avail} blocks`); return; }
+
+      const poly = document.getElementById('shiftPolySel').value;
+      const mode = document.getElementById('shiftActionMode').value;
+      inc.shiftedBlocks = (Number(inc.shiftedBlocks) || 0) + qty;
+
+      if (mode === 'new') {
+        const newCode = document.getElementById('shiftNewIdInp').value.trim() || `SH-${104 + state.batches.length} (${inc.batchCode})`;
+        const tgtG = Math.max(100, parseInt(document.getElementById('shiftNewTargetInp').value, 10) || (qty * 200));
+        state.batches.unshift({
+          id: 'b_' + Date.now(),
+          batchId: newCode,
+          sourceIncubationId: inc.id,
+          sourceIncubationCode: inc.batchCode,
+          polyhouse: poly,
+          strain: inc.strain,
+          substrate: inc.substrate,
+          inocDate: new Date().toISOString().split('T')[0],
+          initialBlocks: qty,
+          discardedBlocks: 0,
+          targetG: tgtG,
+          harvestedG: 0,
+          flush: 1
+        });
+        toast(`Shifted ${qty} blocks → Batch #${newCode} (${poly})`);
+      } else {
+        const targetId = document.getElementById('shiftExistingBatchSel').value;
+        const tb = state.batches.find(b => b.id === targetId);
+        if (tb) {
+          tb.initialBlocks += qty;
+          tb.sourceIncubationId = inc.id;
+          tb.sourceIncubationCode = inc.batchCode;
+          toast(`Topped up Batch #${tb.batchId} (+${qty} blocks)`);
+        }
+      }
+      persist();
+      closeShiftModal();
+      renderAll();
+    }
+
+    // Direct RTF Sale Modal
+    function openRtfModal(incId) {
+      if (!isAdmin()) { toast('Admin PIN required'); return; }
+      const inc = state.incubationBatches.find(i => i.id === incId);
+      if (!inc) return;
+      const avail = incRemaining(inc);
+      document.getElementById('rtfIncId').value = inc.id;
+      document.getElementById('rtfIncTitle').textContent = `${inc.batchCode} (${inc.strain})`;
+      document.getElementById('rtfAvailText').textContent = `${avail} available`;
+      document.getElementById('rtfBlocksInp').value = Math.min(10, avail);
+      document.getElementById('rtfRateInp').value = 200;
+      updateRtfCalc();
+      document.getElementById('rtfModal').classList.remove('hidden');
+    }
+    function closeRtfModal() { document.getElementById('rtfModal').classList.add('hidden'); }
+    function updateRtfCalc() {
+      const q = parseInt(document.getElementById('rtfBlocksInp').value, 10) || 0;
+      const r = parseFloat(document.getElementById('rtfRateInp').value) || 0;
+      document.getElementById('rtfTotalInr').textContent = fmtInr(q * r);
+    }
+    function submitRtfSale() {
+      if (!isAdmin()) { toast('Admin PIN required'); return; }
+      const incId = document.getElementById('rtfIncId').value;
+      const inc = state.incubationBatches.find(i => i.id === incId);
+      if (!inc) return;
+      const avail = incRemaining(inc);
+      const q = parseInt(document.getElementById('rtfBlocksInp').value, 10) || 0;
+      const r = parseFloat(document.getElementById('rtfRateInp').value) || 200;
+      if (q <= 0 || q > avail) { toast(`Enter 1 to ${avail} blocks`); return; }
+      const user = getCurrentUser();
+
+      const rev = Math.round(q * r);
+      inc.shiftedBlocks = (Number(inc.shiftedBlocks) || 0) + q;
+      state.salesLogs.unshift({
+        id: 's_' + Date.now(),
+        timestamp: new Date().toISOString().split('T')[0],
+        category: 'RTF Blocks',
+        batchId: inc.batchCode,
+        qty: q,
+        unit: 'blocks',
+        rate: r,
+        revenue: rev,
+        loggedBy: user ? user.name : 'Sapan Thakur'
+      });
+      persist();
+      closeRtfModal();
+      renderAll();
+      toast(`Sold ${q} RTF blocks (${fmtInr(rev)})`);
+    }
+
+    // SCREEN 3: POLYHOUSE MONITOR (Workers & Admin can log Climate Data)
+    function selectMonPolyhouse(ph) {
+      state.monPolyhouse = ph;
+      persist();
+      renderMonitor();
+      renderHeader();
+    }
+    function setMonStrain(st) {
+      state.monStrain = st;
+      persist();
+      renderMonitor();
+    }
+    function renderMonitor() {
+      const ph = state.monPolyhouse;
+      const d = state.polyhouses[ph];
+      document.getElementById('monLastLoggedBy').textContent = `Logged by: ${d.loggedBy || 'Sapan Thakur'}`;
+      const b1 = document.getElementById('monBtnPh1');
+      const b2 = document.getElementById('monBtnPh2');
+      if (ph === 'Polyhouse 1') {
+        b1.className = 'flex-1 py-2.5 px-3 bg-[#2E5A36] text-white rounded-2xl text-xs font-bold shadow-sm';
+        b2.className = 'flex-1 py-2.5 px-3 bg-white text-[#5B6055] rounded-2xl text-xs font-semibold border border-[#D9DCD2]';
+      } else {
+        b2.className = 'flex-1 py-2.5 px-3 bg-[#2E5A36] text-white rounded-2xl text-xs font-bold shadow-sm';
+        b1.className = 'flex-1 py-2.5 px-3 bg-white text-[#5B6055] rounded-2xl text-xs font-semibold border border-[#D9DCD2]';
+      }
+
+      document.getElementById('monRhVal').textContent = d.rh.toFixed(1);
+      document.getElementById('monTempVal').textContent = d.temp.toFixed(1);
+      document.getElementById('monCo2Val').textContent = d.co2;
+      document.getElementById('monVpdVal').textContent = d.vpd.toFixed(2);
+      document.getElementById('monAirVal').textContent = d.air.toFixed(2);
+      document.getElementById('monRhTargetText').textContent = `Target: ${d.rhMin}% – ${d.rhMax}%`;
+      document.getElementById('monTempTargetText').textContent = `Target: ${d.tempMin}–${d.tempMax}°C`;
+      document.getElementById('monEquipLabel').textContent = ph;
+
+      const drifts = [];
+      const rhOut = d.rh < d.rhMin || d.rh > d.rhMax;
+      const tOut = d.temp < d.tempMin || d.temp > d.tempMax;
+      const cOut = d.co2 > 1000;
+      if (rhOut) drifts.push(`RH ${d.rh}% (${d.rhMin}–${d.rhMax}%)`);
+      if (tOut) drifts.push(`Temp ${d.temp}°C (${d.tempMin}–${d.tempMax}°C)`);
+      if (cOut) drifts.push(`CO₂ ${d.co2} ppm`);
+
+      const alertBox = document.getElementById('monDriftAlert');
+      if (drifts.length) {
+        alertBox.classList.remove('hidden');
+        document.getElementById('monDriftMsg').textContent = `${ph}: ${drifts.join(' • ')}`;
+      } else {
+        alertBox.classList.add('hidden');
+      }
+
+      const badge = document.getElementById('monRhBadge');
+      badge.textContent = rhOut ? '⚠ Out of Target' : `Optimal (${d.rhMin}–${d.rhMax}%)`;
+      badge.className = rhOut
+        ? 'px-2.5 py-0.5 bg-[#BA1A1A] text-white text-[11px] font-bold rounded-full'
+        : 'px-2.5 py-0.5 bg-[#D4E8D7] text-[#0F2013] text-[11px] font-bold rounded-full';
+
+      document.getElementById('monTempDot').className = tOut ? 'w-2.5 h-2.5 rounded-full bg-[#BA1A1A] animate-ping' : 'w-2.5 h-2.5 rounded-full bg-[#2E5A36]';
+      document.getElementById('monCo2Dot').className = cOut ? 'w-2.5 h-2.5 rounded-full bg-[#BA1A1A] animate-ping' : 'w-2.5 h-2.5 rounded-full bg-[#2E5A36]';
+
+      const s327 = document.getElementById('mstrain-327');
+      const s356 = document.getElementById('mstrain-356');
+      if (state.monStrain === 'DMRO-327') {
+        s327.className = 'px-2.5 py-1 bg-[#2E5A36] text-white rounded-lg text-[11px] font-bold';
+        s356.className = 'px-2.5 py-1 bg-[#F5F4EF] text-[#5B6055] border border-[#D9DCD2] rounded-lg text-[11px] font-bold';
+        document.getElementById('monCanopySvgWrap').innerHTML = SVGS.caps;
+      } else {
+        s356.className = 'px-2.5 py-1 bg-[#2E5A36] text-white rounded-lg text-[11px] font-bold';
+        s327.className = 'px-2.5 py-1 bg-[#F5F4EF] text-[#5B6055] border border-[#D9DCD2] rounded-lg text-[11px] font-bold';
+        document.getElementById('monCanopySvgWrap').innerHTML = SVGS.pinning;
+      }
+      document.getElementById('monCanopyCaption').textContent = `${ph} • Strain ${state.monStrain} Canopy`;
+
+      document.getElementById('togFogger').checked = !!d.fogger;
+      document.getElementById('togLed').checked = !!d.led;
+      document.getElementById('togDamper').checked = !!d.damper;
+    }
+
+    function toggleEquipment(key, val) {
+      state.polyhouses[state.monPolyhouse][key] = val;
+      persist();
+      toast(`${state.monPolyhouse}: ${key.toUpperCase()} ${val ? 'ON' : 'OFF'}`);
+    }
+
+    function openSensorModal() {
+      const d = state.polyhouses[state.monPolyhouse];
+      document.getElementById('senModalTitle').textContent = `${state.monPolyhouse} Sensors`;
+      document.getElementById('senRhInp').value = d.rh;
+      document.getElementById('senTempInp').value = d.temp;
+      document.getElementById('senCo2Inp').value = d.co2;
+      document.getElementById('senVpdInp').value = d.vpd;
+      document.getElementById('senAirInp').value = d.air;
+      document.getElementById('senRhMinInp').value = d.rhMin;
+      document.getElementById('senRhMaxInp').value = d.rhMax;
+      document.getElementById('senTempMinInp').value = d.tempMin;
+      document.getElementById('senTempMaxInp').value = d.tempMax;
+      document.getElementById('sensorModal').classList.remove('hidden');
+    }
+    function closeSensorModal() { document.getElementById('sensorModal').classList.add('hidden'); }
+    function saveSensors() {
+      const d = state.polyhouses[state.monPolyhouse];
+      const user = getCurrentUser();
+      d.rh = parseFloat(document.getElementById('senRhInp').value) || 88.0;
+      d.temp = parseFloat(document.getElementById('senTempInp').value) || 18.0;
+      d.co2 = parseInt(document.getElementById('senCo2Inp').value, 10) || 900;
+      d.vpd = parseFloat(document.getElementById('senVpdInp').value) || 0.30;
+      d.air = parseFloat(document.getElementById('senAirInp').value) || 0.20;
+      d.loggedBy = user ? user.name : 'Sapan Thakur';
+      if (isAdmin()) {
+        d.rhMin = parseFloat(document.getElementById('senRhMinInp').value) || 85;
+        d.rhMax = parseFloat(document.getElementById('senRhMaxInp').value) || 90;
+        d.tempMin = parseFloat(document.getElementById('senTempMinInp').value) || 16;
+        d.tempMax = parseFloat(document.getElementById('senTempMaxInp').value) || 20;
+      }
+      state.climateLogs.unshift({
+        id: 'c_' + Date.now(),
+        timestamp: new Date().toISOString().replace('T', ' ').slice(0, 16),
+        polyhouse: state.monPolyhouse,
+        rh: d.rh,
+        temp: d.temp,
+        co2: d.co2,
+        vpd: d.vpd,
+        air: d.air,
+        loggedBy: d.loggedBy
+      });
+      persist();
+      closeSensorModal();
+      renderAll();
+      toast(`Climate logged by ${d.loggedBy}`);
+    }
+
+    // SCREEN 4: LOG HARVEST (1-GRAM PRECISION — Workers & Admin)
+    function getWorkerAccounts() {
+      return state.accounts.filter(a => a.role === 'worker');
+    }
+
+    function renderHarvest() {
+      const bSel = document.getElementById('harvBatchSelect');
+      const prev = bSel.value;
+      bSel.innerHTML = state.batches.map(b => {
+        const src = b.sourceIncubationCode ? ` • Src: ${b.sourceIncubationCode}` : '';
+        return `<option value="${b.id}">#${b.batchId} (${b.polyhouse} • ${b.strain}${src})</option>`;
+      }).join('');
+      if (prev && state.batches.some(b => b.id === prev)) bSel.value = prev;
+      onHarvBatchChange();
+
+      const workerList = getWorkerAccounts();
+      document.getElementById('harvAddWorkerSelect').innerHTML = workerList.map(w =>
+        `<option value="${w.id}">${w.name}</option>`
+      ).join('');
+
+      document.getElementById('harvEntryCount').textContent = state.harvestSession.length;
+      document.getElementById('harvSessionContainer').innerHTML = state.harvestSession.map((e, idx) => `
+        <div class="p-3.5 bg-[#F5F4EF] rounded-2xl border border-[#D9DCD2] space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-9 h-9 rounded-full overflow-hidden border border-[#2E5A36]/30 shrink-0">${SVGS[e.avatar] || SVGS.worker}</div>
+              <div class="min-w-0">
+                <div class="font-bold text-sm text-[#1B1C18] truncate">${e.name}</div>
+                <div class="text-[10px] text-[#5B6055] truncate">${e.subtitle}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <select onchange="setSessionGrade(${idx}, this.value)" class="px-2 py-1 bg-[#D4E8D7] rounded-lg text-[10px] font-bold text-[#0F2013]">
+                <option value="Grade A Donko" ${e.grade === 'Grade A Donko' ? 'selected' : ''}>Grade A Donko</option>
+                <option value="Grade B Koushin" ${e.grade === 'Grade B Koushin' ? 'selected' : ''}>Grade B Koushin</option>
+                <option value="Processing / Slices" ${e.grade === 'Processing / Slices' ? 'selected' : ''}>Processing / Slices</option>
+              </select>
+              <button onclick="removeSessionWorker(${idx})" class="w-7 h-7 rounded-lg bg-white text-[#BA1A1A] flex items-center justify-center border border-[#EFECE5]">
+                <span class="material-symbols-outlined text-sm">close</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-[#D9DCD2] px-3 py-1.5 flex items-center justify-between">
+            <span class="text-[11px] font-bold text-[#5B6055]">Exact Weight (g):</span>
+            <div class="flex items-baseline gap-1">
+              <input type="number" step="1" min="0" inputmode="numeric" value="${Math.round(e.grams)}" oninput="inputSessionGrams(${idx}, this.value)" class="w-28 text-right bg-[#FAF9F4] px-2 py-1 rounded-lg border border-[#EFECE5] text-xl font-extrabold text-[#1B1C18]">
+              <span class="text-xs font-extrabold text-[#2E5A36]">g</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-6 gap-1">
+            <button type="button" onclick="stepGrams(${idx}, -100)" class="py-2 bg-white rounded-lg border border-[#D9DCD2] text-[10px] font-extrabold text-[#5D2417] active:scale-90 transition">-100g</button>
+            <button type="button" onclick="stepGrams(${idx}, -10)" class="py-2 bg-white rounded-lg border border-[#D9DCD2] text-[10px] font-extrabold text-[#1B1C18] active:scale-90 transition">-10g</button>
+            <button type="button" onclick="stepGrams(${idx}, -1)" class="py-2 bg-white rounded-lg border border-[#D9DCD2] text-[10px] font-extrabold text-[#1B1C18] active:scale-90 transition">-1g</button>
+            <button type="button" onclick="stepGrams(${idx}, 1)" class="py-2 bg-[#D4E8D7] rounded-lg text-[10px] font-extrabold text-[#0F2013] active:scale-90 transition">+1g</button>
+            <button type="button" onclick="stepGrams(${idx}, 10)" class="py-2 bg-[#4A7C59] rounded-lg text-[10px] font-extrabold text-white active:scale-90 transition">+10g</button>
+            <button type="button" onclick="stepGrams(${idx}, 100)" class="py-2 bg-[#2E5A36] rounded-lg text-[10px] font-extrabold text-white active:scale-90 transition">+100g</button>
+          </div>
+        </div>
+      `).join('');
+
+      updateHarvTotals();
+    }
+
+    function onHarvBatchChange() {
+      const b = state.batches.find(x => x.id === document.getElementById('harvBatchSelect').value);
+      if (!b) return;
+      document.getElementById('harvFlushSelect').value = String(b.flush || 1);
+      const src = b.sourceIncubationCode ? ` • Src: ${b.sourceIncubationCode}` : '';
+      document.getElementById('harvBatchBadge').textContent = `${b.polyhouse} • ${b.strain}${src}`;
+      const act = Math.max(0, b.initialBlocks - b.discardedBlocks);
+      document.getElementById('harvBatchInfoLine').innerHTML = `Active Blocks: <b>${act}</b> • Picked: <b>${fmtG(b.harvestedG)} g</b> / ${fmtG(b.targetG)} g`;
+      updateHarvTotals();
+    }
+
+    function stepGrams(idx, delta) {
+      state.harvestSession[idx].grams = Math.max(0, Math.round(state.harvestSession[idx].grams + delta));
+      renderHarvest();
+    }
+    function inputSessionGrams(idx, val) {
+      const p = parseInt(val, 10);
+      state.harvestSession[idx].grams = isNaN(p) || p < 0 ? 0 : p;
+      updateHarvTotals();
+    }
+    function setSessionGrade(idx, g) { state.harvestSession[idx].grade = g; }
+    function removeSessionWorker(idx) { state.harvestSession.splice(idx, 1); renderHarvest(); }
+    function addWorkerToSession() {
+      const w = getWorkerAccounts().find(x => x.id === document.getElementById('harvAddWorkerSelect').value);
+      if (!w) return;
+      state.harvestSession.push({ workerId: w.id, name: w.name, subtitle: `${w.polyhouse} • ${w.roleTitle}`, avatar: w.avatar || 'worker', grade: 'Grade A Donko', grams: 1000 });
+      renderHarvest();
+    }
+    function updateHarvTotals() {
+      const tot = state.harvestSession.reduce((s, e) => s + Math.round(Number(e.grams) || 0), 0);
+      document.getElementById('harvSessionTotalG').textContent = fmtG(tot);
+      document.getElementById('harvSessionTotalKg').textContent = fmtKg(tot);
+      document.getElementById('harvSubmitG').textContent = fmtG(tot);
+      const b = state.batches.find(x => x.id === document.getElementById('harvBatchSelect').value);
+      const act = b ? Math.max(1, b.initialBlocks - b.discardedBlocks) : 1;
+      document.getElementById('harvAvgBlock').textContent = `+${(tot / act).toFixed(1)} g`;
+    }
+    function selectHarvStage(st, btn) {
+      state.selectedStage = st;
+      document.getElementById('harvSelectedStageText').textContent = st;
+      document.querySelectorAll('.hstage-btn').forEach(b => {
+        b.className = 'hstage-btn py-2.5 px-3 bg-[#F5F4EF] rounded-xl border border-[#D9DCD2] flex items-center gap-2 text-[#5B6055] font-semibold';
+        b.querySelector('.material-symbols-outlined').textContent = 'radio_button_unchecked';
+      });
+      btn.className = 'hstage-btn py-2.5 px-3 bg-[#2E5A36] text-white rounded-xl font-bold flex items-center gap-2';
+      btn.querySelector('.material-symbols-outlined').textContent = 'check_circle';
+    }
+    function clearHarvestSession() {
+      state.harvestSession.forEach(e => e.grams = 0);
+      renderHarvest();
+      toast('Session weights cleared to 0 g');
+    }
+    function submitHarvest() {
+      const tot = state.harvestSession.reduce((s, e) => s + Math.round(Number(e.grams) || 0), 0);
+      if (tot <= 0) { toast('Enter at least 1 g to submit'); return; }
+      const b = state.batches.find(x => x.id === document.getElementById('harvBatchSelect').value);
+      const flushNum = parseInt(document.getElementById('harvFlushSelect').value, 10) || 1;
+      const user = getCurrentUser();
+      state.todayHarvestG += tot;
+      if (b) {
+        b.harvestedG += tot;
+        b.flush = flushNum;
+      }
+      state.harvestLogs.unshift({
+        id: 'h_' + Date.now(),
+        timestamp: new Date().toISOString().replace('T', ' ').slice(0, 16),
+        batchId: b ? b.batchId : 'UNKNOWN',
+        sourceIncubationCode: b ? (b.sourceIncubationCode || '') : '',
+        flush: flushNum,
+        stage: state.selectedStage,
+        totalG: tot,
+        loggedBy: user ? user.name : 'Sapan Thakur'
+      });
+      state.harvestSession.forEach(e => {
+        const g = Math.round(Number(e.grams) || 0);
+        if (g > 0) {
+          const w = state.accounts.find(x => x.id === e.workerId || x.name === e.name);
+          if (w) w.shiftG = (w.shiftG || 0) + g;
+        }
+      });
+      persist();
+      toast(`Logged ${fmtG(tot)} g by ${user ? user.name : 'Operator'}`);
+      switchScreen('home');
+    }
+
+    // SCREEN 5: POLYHOUSE BATCHES & LIFECYCLE
+    function setBatchesFilter(val) { state.batchesFilter = val; renderBatches(); }
+    function switchBatchesTab(tab) {
+      const c = document.getElementById('polyBatchesCardsContainer');
+      const l = document.getElementById('polyBatchesLossContainer');
+      const bc = document.getElementById('btab-cards');
+      const bl = document.getElementById('btab-losses');
+      if (tab === 'cards') {
+        c.classList.remove('hidden'); l.classList.add('hidden');
+        bc.className = 'flex-1 py-2 rounded-xl bg-[#2E5A36] text-white text-xs font-bold';
+        bl.className = 'flex-1 py-2 rounded-xl text-[#5B6055] text-xs font-bold';
+      } else {
+        c.classList.add('hidden'); l.classList.remove('hidden');
+        bl.className = 'flex-1 py-2 rounded-xl bg-[#BA1A1A] text-white text-xs font-bold';
+        bc.className = 'flex-1 py-2 rounded-xl text-[#5B6055] text-xs font-bold';
+      }
+    }
+    function renderBatches() {
+      const admin = isAdmin();
+      const fMap = { 'all': document.getElementById('bflt-all'), 'Polyhouse 1': document.getElementById('bflt-ph1'), 'Polyhouse 2': document.getElementById('bflt-ph2') };
+      Object.entries(fMap).forEach(([k, el]) => {
+        el.className = state.batchesFilter === k
+          ? 'px-3 py-1.5 bg-[#2E5A36] text-white rounded-full font-bold whitespace-nowrap'
+          : 'px-3 py-1.5 bg-[#F5F4EF] text-[#5B6055] rounded-full font-semibold border border-[#D9DCD2] whitespace-nowrap';
+      });
+      const list = state.batchesFilter === 'all' ? state.batches : state.batches.filter(b => b.polyhouse === state.batchesFilter);
+      document.getElementById('polyBatchesCardsContainer').innerHTML = list.map(b => {
+        const act = Math.max(0, b.initialBlocks - b.discardedBlocks);
+        const pct = Math.min(100, Math.round((b.harvestedG / Math.max(1, b.targetG)) * 100));
+        const gBlk = act > 0 ? (b.harvestedG / act).toFixed(1) : '0.0';
+        const srcChip = b.sourceIncubationCode
+          ? `<button onclick="jumpToIncubation('${b.sourceIncubationId || ''}')" class="px-2 py-0.5 bg-[#E8DFD8] text-[#5A4634] text-[10px] font-extrabold rounded-full inline-flex items-center gap-0.5"><span class="material-symbols-outlined text-[11px]">account_tree</span> Source: ${b.sourceIncubationCode}</button>`
+          : '';
+        const adminBtns = admin ? `
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="openPolyBatchModal('${b.id}')" title="Re-Edit Polyhouse Batch ID & Details" class="px-2.5 h-8 rounded-xl bg-[#F5F4EF] text-[#1B1C18] flex items-center gap-1 border border-[#D9DCD2] text-[11px] font-bold"><span class="material-symbols-outlined text-sm">edit</span> Re-Edit</button>
+            <button onclick="deletePolyBatch('${b.id}')" class="w-8 h-8 rounded-xl bg-[#F7D9CE]/60 text-[#BA1A1A] flex items-center justify-center"><span class="material-symbols-outlined text-base">delete</span></button>
+          </div>
+        ` : '';
+
+        return `
+          <div class="p-4 bg-white rounded-2xl border border-[#EFECE5] shadow-sm space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-base font-extrabold text-[#1B1C18]">Batch #${b.batchId}</span>
+                  <span class="px-2 py-0.5 bg-[#D4E8D7] text-[#0F2013] text-[10px] font-bold rounded-full">${b.strain}</span>
+                  ${srcChip}
+                </div>
+                <div class="text-xs text-[#5B6055] font-medium mt-1">${b.polyhouse} • Flush ${b.flush} / 4 • ${b.substrate}</div>
+              </div>
+              ${adminBtns}
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center bg-[#F5F4EF] p-2.5 rounded-xl text-xs">
+              <div>
+                <div class="text-[10px] text-[#5B6055]">Shifted / Lost</div>
+                <div class="font-extrabold text-[#1B1C18]">${b.initialBlocks} / <span class="text-[#BA1A1A]">-${b.discardedBlocks}</span></div>
+              </div>
+              <div>
+                <div class="text-[10px] text-[#5B6055]">Active Blocks</div>
+                <div class="font-extrabold text-[#2E5A36]">${act}</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-[#5B6055]">Yield / Block</div>
+                <div class="font-extrabold text-[#1B1C18]">${gBlk} g</div>
+              </div>
+            </div>
+
+            <!-- Flush 1-4 Milestones -->
+            <div class="grid grid-cols-4 gap-1.5 text-center text-[10px]">
+              ${[1,2,3,4].map(f => `
+                <div class="py-1.5 rounded-lg border ${b.flush === f ? 'bg-[#D4E8D7] border-[#2E5A36]/40 font-extrabold text-[#0F2013]' : b.flush > f ? 'bg-[#F5F4EF] border-[#EFECE5] text-[#2E5A36] font-bold' : 'bg-white border-[#EFECE5] text-[#5B6055]'}">
+                  Flush ${f} ${b.flush > f ? '✓' : b.flush === f ? '●' : ''}
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-semibold">
+                <span class="text-[#5B6055]">${fmtKg(b.harvestedG)} / ${fmtKg(b.targetG)} kg</span>
+                <span class="font-bold text-[#2E5A36]">${fmtG(b.harvestedG)} / ${fmtG(b.targetG)} g (${pct}%)</span>
+              </div>
+              <div class="w-full bg-[#EFECE5] rounded-full h-2 overflow-hidden"><div class="bg-[#2E5A36] h-2 rounded-full" style="width: ${pct}%"></div></div>
+            </div>
+
+            <div class="flex gap-2 pt-1">
+              ${admin ? `<button onclick="openLossModal('${b.id}')" class="flex-1 py-2 bg-[#F7D9CE]/60 text-[#5D2417] rounded-xl text-xs font-bold flex items-center justify-center gap-1"><span class="material-symbols-outlined text-sm">report_problem</span> Log Block Loss</button>` : ''}
+              <button onclick="jumpToHarvest('${b.id}')" class="flex-1 py-2 bg-[#2E5A36] text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1">
+                <span class="material-symbols-outlined text-sm">scale</span> Weigh In
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('lossLogsList').innerHTML = state.discardLogs.map(l => `
+        <div class="p-3.5 bg-white rounded-2xl border border-[#EFECE5] shadow-sm flex items-start justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 bg-[#F7D9CE] text-[#5D2417] text-[10px] font-extrabold rounded">${l.stage} • #${l.batchId}</span>
+              <span class="text-[10px] text-[#5B6055]">${l.date} • ${l.loggedBy || 'Admin'}</span>
+            </div>
+            <div class="text-xs font-extrabold text-[#1B1C18] mt-1">${l.reason}</div>
+            <div class="text-[11px] text-[#5B6055] mt-0.5">${l.notes}</div>
+          </div>
+          <div class="text-right shrink-0">
+            <span class="text-sm font-extrabold text-[#BA1A1A]">-${l.count}</span>
+            <div class="text-[9px] font-bold text-[#5B6055]">blocks</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openPolyBatchModal(editId = '') {
+      if (!isAdmin()) { toast('Admin PIN required'); return; }
+      document.getElementById('pbEditId').value = editId;
+      document.getElementById('pbSourceIncSel').innerHTML = `<option value="">-- Standalone Batch --</option>` +
+        state.incubationBatches.map(i => `<option value="${i.id}">${i.batchCode} (${i.strain} • ${incRemaining(i)} active)</option>`).join('');
+
+      if (editId) {
+        const b = state.batches.find(x => x.id === editId);
+        if (!b) return;
+        document.getElementById('pbModalHeading').textContent = `Re-Edit Batch #${b.batchId}`;
+        document.getElementById('pbSourceIncSel').value = b.sourceIncubationId || '';
+        document.getElementById('pbIdInp').value = b.batchId;
+        document.getElementById('pbPolySel').value = b.polyhouse;
+        document.getElementById('pbStrainSel').value = b.strain;
+        document.getElementById('pbFlushSel').value = String(b.flush);
+        document.getElementById('pbBlocksInp').value = b.initialBlocks;
+        document.getElementById('pbTargetGInp').value = b.targetG;
+        document.getElementById('pbHarvestedGInp').value = b.harvestedG || 0;
+      } else {
+        document.getElementById('pbModalHeading').textContent = 'New Polyhouse Batch';
+        const firstInc = state.incubationBatches[0];
+        document.getElementById('pbSourceIncSel').value = firstInc ? firstInc.id : '';
+        document.getElementById('pbIdInp').value = 'SH-' + (104 + state.batches.length);
+        document.getElementById('pbPolySel').value = 'Polyhouse 1';
+        document.getElementById('pbStrainSel').value = firstInc ? firstInc.strain : 'DMRO-327';
+        document.getElementById('pbFlushSel').value = '1';
+        document.getElementById('pbBlocksInp').value = 400;
+        document.getElementById('pbTargetGInp').value = 80000;
+        document.getElementById('pbHarvestedGInp').value = 0;
+      }
+      document.getElementById('polyBatchModal').classList.remove('hidden');
+    }
+    function closePolyBatchModal() { document.getElementById('polyBatchModal').classList.add('hidden'); }
+    function onPbSourceChange() {
+      const inc = state.incubationBatches.find(i => i.id === document.getElementById('pbSourceIncSel').value);
+      if (inc && (inc.strain === 'DMRO-327' || inc.strain === 'DMRO-356')) {
+        document.getElementById('pbStrainSel').value = inc.strain;
+      }
+    }
+    function savePolyBatch() {
+      if (!isAdmin()) { toast('Admin PIN required'); return; }
+      const editId = document.getElementById('pbEditId').value;
+      const batchId = document.getElementById('pbIdInp').value.trim();
+      if (!batchId) { toast('Batch ID is required'); return; }
+      const inc = state.incubationBatches.find(i => i.id === document.getElementById('pbSourceIncSel').value);
+      const data = {
+        batchId,
+        sourceIncubationId: inc ? inc.id : '',
+        sourceIncubationCode: inc ? inc.batchCode : '',
+        polyhouse: document.getElementById('pbPolySel').value,
+        strain: document.getElementById('pbStrainSel').value,
+        flush: parseInt(document.getElementById('pbFlushSel').value, 10) || 1,
+        substrate: 'Poplar Sawdust & Wood Chips',
+        inocDate: new Date().toISOString().split('T')[0],
+        initialBlocks: Math.max(1, parseInt(document.getElementById('pbBlocksInp').value, 10) || 100),
+        targetG: Math.max(100, parseInt(document.getElementById('pbTargetGInp').value, 10) || 50000),
+        harvestedG: Math.max(0, parseInt(document.getElementById('pbHarvestedGInp').value, 10) || 0)
+      };
+      if (editId) {
+        const idx = state.batches.findIndex(b => b.id === editId);
+        if (idx !== -1) {
+          const oldPolyId = state.batches[idx].batchId;
+          state.batches[idx] = { ...state.batches[idx], ...data };
+          cascadePolyBatchCode(oldPolyId, batchId);
+        }
+        toast(`Re-edited Batch #${batchId} & updated linked logs`);
+      } else {
+        state.batches.unshift({ id: 'b_' + Date.now(), ...data, discardedBlocks: 0 });
+        toast(`Created Batch #${batchId}`);
+      }
+      persist();
+      closePolyBatchModal();
+      renderAll();
+    }
+    function deletePolyBatch(id) {
+      if (!isAdmin()) { toast('Admin PIN required'); return; }
+      if (state.batches.length <= 1) { toast('Keep at least 1 Polyhouse batch'); return; }
+      state.batches = state.batches.filter(b => b.id !== id);
+      persist();
+      renderAll();
+      toast('Polyhouse batch deleted');
+    }
+
+    function openLossModal(preId = '') {
+      if (!isAdmin()) { toast('Admin PIN required'); return; }
+      const sel = document.getElementById('lossBatchSel');
+      sel.innerHTML = state.batches.map(b => `<option value="${b.id}">#${b.batchId} (${b.polyhouse})</option>`).join('');
+      if (preId) sel.value = preId;
+      document.getElementById('lossQtyInp').value = 5;
+      document.getElementById('lossNoteInp').value = '';
+      document.getElementById('lossModal').classList.remove('hidden');
+    }
+    function closeLossModal() { document.getElementById('lossModal').classList.add('hidden'); }
+    function submitPolyLoss() {
+      if (!isAdmin()) { toast('Admin PIN required'); return; }
+      const b = state.batches.find(x => x.id === document.getElementById('lossBatchSel').value);
+      if (!b) return;
+      const qty = Math.max(1, parseInt(document.getElementById('lossQtyInp').value, 10) || 1);
+      const reason = document.getElementById('lossReasonSel').value;
+      const notes = document.getElementById('lossNoteInp').value.trim() || 'Logged in Polyhouse';
+      const user = getCurrentUser();
+      b.discardedBlocks = (b.discardedBlocks || 0) + qty;
+      state.discardLogs.unshift({
+        id: 'd_' + Date.now(),
+        stage: 'Polyhouse',
+        batchId: b.batchId,
+        reason,
+        count: qty,
+        notes,
+        date: 'Just now',
+        loggedBy: user ? user.name : 'Sapan Thakur'
+      });
+      persist();
+      closeLossModal();
+      renderAll();
+      toast(`Deducted ${qty} blocks from #${b.batchId}`);
+    }
+
+    // SCREEN 6: WORKERS ROSTER & LEADERBOARD (7 Worker PIN Accounts)
+    function renderWorkers() {
+      const sorted = [...getWorkerAccounts()].sort((a, b) => (b.shiftG || 0) - (a.shiftG || 0));
+      const totG = sorted.reduce((s, w) => s + (w.shiftG || 0), 0);
+      const totQ = sorted.reduce((s, w) => s + (w.quotaG || 35000), 0);
+      document.getElementById('wSumPickedG').textContent = fmtG(totG) + ' g';
+      document.getElementById('wSumPickedKg').textContent = `(${fmtKg(totG)} kg)`;
+      document.getElementById('wSumQuotaG').textContent = fmtG(totQ) + ' g';
+      document.getElementById('wSumQuotaKg').textContent = `(${fmtKg(totQ)} kg)`;
+      document.getElementById('wRosterCount').textContent = sorted.length;
+
+      document.getElementById('workersCardsContainer').innerHTML = sorted.map((w, idx) => {
+        const q = Math.max(1, w.quotaG || 35000);
+        const pct = Math.min(100, Math.round(((w.shiftG || 0) / q) * 100));
+        return `
+          <div class="p-3.5 bg-white ${idx === 0 ? 'border-l-4 border-l-[#2E5A36]' : ''} rounded-2xl border border-[#EFECE5] shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="relative shrink-0">
+                  <div class="w-11 h-11 rounded-full overflow-hidden border border-[#EFECE5]">${SVGS[w.avatar] || SVGS.worker}</div>
+                  <span class="absolute -bottom-1 -right-1 w-5 h-5 ${idx === 0 ? 'bg-[#2E5A36]' : 'bg-[#5A4634]'} text-white rounded-full text-[10px] font-extrabold flex items-center justify-center">#${idx + 1}</span>
+                </div>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-sm text-[#1B1C18] truncate">${w.name}</div>
+                  <div class="text-[11px] font-bold text-[#2E5A36]">${w.polyhouse}</div>
+                  <div class="text-[10px] text-[#5B6055] truncate">${w.roleTitle}</div>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-base font-extrabold text-[#1B1C18]">${fmtG(w.shiftG || 0)} g</div>
+                <div class="text-[10px] font-bold text-[#2E5A36]">(${fmtKg(w.shiftG || 0)} kg)</div>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px]">
+                <span class="text-[#5B6055]">Daily Quota: <b>${fmtG(q)} g</b></span>
+                <span class="text-[#2E5A36] font-bold">${pct}%</span>
+              </div>
+              <div class="w-full bg-[#EFECE5] rounded-full h-1.5 overflow-hidden"><div class="bg-[#2E5A36] h-1.5 rounded-full" style="width: ${pct}%"></div></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openWorkerModal(wId = '') {
+      document.getElementById('wEditId').value = wId;
+      if (wId) {
+        const w = state.workers.find(x => x.id === wId);
+        if (!w) return;
+        document.getElementById('wModalHeading').textContent = 'Edit Worker';
+        document.getElementById('wNameInp').value = w.name;
+        document.getElementById('wPolySel').value = w.polyhouse;
+        document.getElementById('wQuotaInp').value = w.quotaG;
+        document.getElementById('wRoleInp').value = w.role;
+      } else {
+        document.getElementById('wModalHeading').textContent = 'Add Worker';
+        document.getElementById('wNameInp').value = '';
+        document.getElementById('wPolySel').value = 'Polyhouse 1';
+        document.getElementById('wQuotaInp').value = 35000;
+        document.getElementById('wRoleInp').value = 'Harvester • Bay 05';
+      }
+      document.getElementById('workerModal').classList.remove('hidden');
+    }
+    function closeWorkerModal() { document.getElementById('workerModal').classList.add('hidden'); }
+    function saveWorker() {
+      const editId = document.getElementById('wEditId').value;
+      const name = document.getElementById('wNameInp').value.trim();
+      if (!name) { toast('Worker name required'); return; }
+      const polyhouse = document.getElementById('wPolySel').value;
+      const quotaG = Math.max(1000, parseInt(document.getElementById('wQuotaInp').value, 10) || 35000);
+      const role = document.getElementById('wRoleInp').value.trim() || 'Harvester';
+      if (editId) {
+        const w = state.workers.find(x => x.id === editId);
+        if (w) { w.name = name; w.polyhouse = polyhouse; w.quotaG = quotaG; w.role = role; }
+        toast(`${name} updated`);
+      } else {
+        state.workers.push({ id: 'w_' + Date.now(), name, polyhouse, role, quotaG, shiftG: 0, avatar: 'worker' });
+        toast(`${name} added`);
+      }
+      persist();
+      closeWorkerModal();
+      renderAll();
+    }
+    function deleteWorker(id) {
+      if (state.workers.length <= 1) { toast('Keep at least 1 worker'); return; }
+      state.workers = state.workers.filter(w => w.id !== id);
+      persist();
+      renderAll();
+      toast('Worker removed');
+    }
+
+    // SCREEN 7: SALES & GRADING
+    const SALE_RATES = {
+      'Fresh Shiitake': { rate: 800, unit: 'g', qLbl: 'Weight (grams)', rLbl: 'Rate (₹ / kg)' },
+      'Whole Dried': { rate: 2500, unit: 'g', qLbl: 'Dry Weight (grams)', rLbl: 'Rate (₹ / kg)' },
+      'Shiitake Powder': { rate: 3000, unit: 'g', qLbl: 'Powder Weight (grams)', rLbl: 'Rate (₹ / kg)' },
+      'RTF Blocks': { rate: 200, unit: 'blocks', qLbl: 'Block Count', rLbl: 'Rate (₹ / block)' }
+    };
+
+    function onSaleCatChange() {
+      const cfg = SALE_RATES[document.getElementById('saleCatSelect').value];
+      document.getElementById('saleRateInp').value = cfg.rate;
+      document.getElementById('saleQtyLabel').textContent = cfg.qLbl;
+      document.getElementById('saleRateLabel').textContent = cfg.rLbl;
+      updateSalePreview();
+    }
+    function updateSalePreview() {
+      const cfg = SALE_RATES[document.getElementById('saleCatSelect').value];
+      const q = parseFloat(document.getElementById('saleQtyInp').value) || 0;
+      const r = parseFloat(document.getElementById('saleRateInp').value) || 0;
+      const rev = cfg.unit === 'g' ? (q / 1000) * r : q * r;
+      document.getElementById('salePreviewInr').textContent = fmtInr(rev);
+    }
+    function recordSaleEntry() {
+      const cat = document.getElementById('saleCatSelect').value;
+      const cfg = SALE_RATES[cat];
+      const batchId = document.getElementById('saleBatchSelect').value;
+      const q = parseFloat(document.getElementById('saleQtyInp').value) || 0;
+      const r = isAdmin() ? (parseFloat(document.getElementById('saleRateInp').value) || cfg.rate) : cfg.rate;
+      if (q <= 0) { toast('Enter a valid quantity'); return; }
+      const user = getCurrentUser();
+      const rev = Math.round(cfg.unit === 'g' ? (q / 1000) * r : q * r);
+      state.salesLogs.unshift({
+        id: 's_' + Date.now(),
+        timestamp: new Date().toISOString().split('T')[0],
+        category: cat,
+        batchId,
+        qty: q,
+        unit: cfg.unit,
+        rate: r,
+        revenue: rev,
+        loggedBy: user ? user.name : 'Sapan Thakur'
+      });
+      document.getElementById('saleQtyInp').value = '';
+      updateSalePreview();
+      persist();
+      renderAll();
+      toast(`Recorded ${cat}: ${fmtInr(rev)}`);
+    }
+    function deleteSale(id) {
+      if (!isAdmin()) { toast('Admin PIN required to delete sales'); return; }
+      state.salesLogs = state.salesLogs.filter(s => s.id !== id);
+      persist();
+      renderAll();
+      toast('Sale record deleted');
+    }
+    function renderSales() {
+      const admin = isAdmin();
+      document.getElementById('saleBatchSelect').innerHTML =
+        state.batches.map(b => `<option value="${b.batchId}">#${b.batchId} (${b.strain})</option>`).join('') +
+        state.incubationBatches.map(i => `<option value="${i.batchCode}">${i.batchCode} (Incubation)</option>`).join('');
+
+      const totInr = state.salesLogs.reduce((s, x) => s + (x.revenue || 0), 0);
+      document.getElementById('salesTotalInr').textContent = fmtInr(totInr);
+
+      const cats = ['Fresh Shiitake', 'Whole Dried', 'Shiitake Powder', 'RTF Blocks'];
+      const cards = cats.map(c => {
+        const items = state.salesLogs.filter(s => s.category === c);
+        const rev = items.reduce((s, x) => s + x.revenue, 0);
+        const qty = items.reduce((s, x) => s + x.qty, 0);
+        const uStr = c === 'RTF Blocks' ? `${fmtG(qty)} blocks` : `${fmtG(qty)} g (${fmtKg(qty)} kg)`;
+        return `
+          <div class="p-3 bg-white rounded-2xl border border-[#EFECE5] shadow-sm flex items-center justify-between">
+            <div>
+              <div class="text-xs font-extrabold text-[#1B1C18]">${c}</div>
+              <div class="text-[11px] text-[#5B6055]">${uStr}</div>
+            </div>
+            <div class="text-right">
+              <div class="text-sm font-extrabold text-[#2E5A36]">${fmtInr(rev)}</div>
+              <div class="text-[10px] text-[#5B6055]">${items.length} entries</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const recent = state.salesLogs.slice(0, 10).map(s => `
+        <div class="p-2.5 bg-[#F5F4EF] rounded-xl flex items-center justify-between text-xs">
+          <div>
+            <span class="font-bold text-[#1B1C18]">${s.category}</span>
+            <span class="text-[10px] text-[#5B6055] ml-1">#${s.batchId} • ${s.unit === 'g' ? fmtG(s.qty) + ' g' : s.qty + ' blks'}</span>
+            <div class="text-[9px] text-[#5B6055]">Logged by: ${s.loggedBy || 'Sapan Thakur'}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-[#2E5A36]">${fmtInr(s.revenue)}</span>
+            ${admin ? `<button onclick="deleteSale('${s.id}')" class="text-[#BA1A1A]"><span class="material-symbols-outlined text-sm">close</span></button>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('salesBreakdownWrap').innerHTML = `
+        <div class="grid grid-cols-2 gap-2">${cards}</div>
+        <div class="pt-2 space-y-2">
+          <div class="text-xs font-extrabold text-[#1B1C18]">Recent Sales & Grading Logs</div>
+          ${recent}
+        </div>
+      `;
+    }
+
+    // ADMIN SETTINGS, PIN MANAGER, GOOGLE SHEETS SYNC & CSV EXPORT
+    function openSettingsModal() {
+      if (!isAdmin()) { toast('Admin PIN required'); return; }
+      document.getElementById('gsUrlInput').value = state.gsUrl || DEFAULT_GS_URL;
+      document.getElementById('lastSyncLabel').textContent = state.lastSync ? `Synced: ${state.lastSync}` : 'Not synced';
+      renderPinManager();
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+    function closeSettingsModal() { document.getElementById('settingsModal').classList.add('hidden'); }
+
+    function renderPinManager() {
+      document.getElementById('pinManagerList').innerHTML = state.accounts.map((acc, idx) => `
+        <div class="p-2 bg-[#F5F4EF] rounded-xl grid grid-cols-12 gap-1.5 items-center">
+          <div class="col-span-5">
+            <span class="text-[9px] font-extrabold uppercase ${acc.role === 'admin' ? 'text-[#2E5A36]' : 'text-[#5A4634]'}">${acc.role}</span>
+            <input type="text" id="pm-name-${idx}" value="${acc.name}" class="w-full px-2 py-1 bg-white rounded-lg border border-[#D9DCD2] text-[11px] font-bold">
+          </div>
+          <div class="col-span-4">
+            <span class="text-[9px] font-bold text-[#5B6055]">${acc.role === 'admin' ? 'Sector' : 'Quota (g)'}</span>
+            ${acc.role === 'admin'
+              ? `<div class="text-[10px] font-bold text-[#1B1C18] py-1">Full Access</div>`
+              : `<input type="number" id="pm-quota-${idx}" value="${acc.quotaG || 35000}" step="500" class="w-full px-2 py-1 bg-white rounded-lg border border-[#D9DCD2] text-[11px] font-bold">`}
+          </div>
+          <div class="col-span-3">
+            <span class="text-[9px] font-bold text-[#5B6055]">4-Digit PIN</span>
+            <input type="text" maxlength="4" pattern="\\d{4}" id="pm-pin-${idx}" value="${acc.pin}" class="w-full px-2 py-1 bg-white rounded-lg border border-[#2E5A36]/40 text-center text-xs font-extrabold text-[#2E5A36]">
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function savePinAccounts() {
+      if (!isAdmin()) { toast('Admin PIN required'); return; }
+      const newPins = [];
+      for (let i = 0; i < state.accounts.length; i++) {
+        const pinVal = (document.getElementById('pm-pin-' + i).value || '').trim();
+        if (!/^\d{4}$/.test(pinVal)) {
+          toast(`PIN for ${state.accounts[i].name} must be 4 digits`);
+          return;
+        }
+        if (newPins.includes(pinVal)) {
+          toast(`Duplicate PIN ${pinVal} — each user needs a unique PIN`);
+          return;
+        }
+        newPins.push(pinVal);
+      }
+
+      state.accounts.forEach((acc, i) => {
+        const nVal = (document.getElementById('pm-name-' + i).value || '').trim();
+        if (nVal) acc.name = nVal;
+        acc.pin = newPins[i];
+        if (acc.role === 'worker') {
+          const qInp = document.getElementById('pm-quota-' + i);
+          if (qInp) acc.quotaG = Math.max(1000, parseInt(qInp.value, 10) || 35000);
+        }
+      });
+      persist();
+      applyRolePermissions();
+      renderAll();
+      toast('Admin & Worker PINs updated');
+    }
+
+    function saveGsUrl() {
+      state.gsUrl = document.getElementById('gsUrlInput').value.trim();
+      persist();
+      renderHeader();
+      toast('Apps Script URL saved');
+    }
+    async function pushFullState() {
+      const url = document.getElementById('gsUrlInput').value.trim() || state.gsUrl;
+      if (!url) { toast('Paste your Code.gs Web App URL first'); return; }
+      state.gsUrl = url;
+      persist();
+      renderHeader();
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ state })
+        });
+        state.lastSync = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        persist();
+        document.getElementById('lastSyncLabel').textContent = `Synced: ${state.lastSync}`;
+        toast('Full state pushed to Google Sheets');
+      } catch (e) {
+        toast('Push error — check connection');
+      }
+    }
+    async function pullFullState() {
+      const url = document.getElementById('gsUrlInput').value.trim() || state.gsUrl;
+      if (!url) { toast('Paste your Code.gs Web App URL first'); return; }
+      try {
+        toast('Pulling from Google Sheets...');
+        const res = await fetch(url);
+        const remote = await res.json();
+        if (remote && (remote.incubationBatches || remote.batches)) {
+          state = { ...state, ...remote, gsUrl: url };
+          state.lastSync = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          persist();
+          applyLang();
+          renderAll();
+          document.getElementById('lastSyncLabel').textContent = `Synced: ${state.lastSync}`;
+          toast('Synced latest state from Sheets');
+        } else {
+          toast('No remote snapshot found — Push first');
+        }
+      } catch (e) {
+        toast('Pull error — ensure Web App access is "Anyone"');
+      }
+    }
+    function toggleCodeGsBox() { document.getElementById('codeGsBox').classList.toggle('hidden'); }
+    function copyCodeGs() {
+      const txt = document.getElementById('codeGsText').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      toast('Code.gs copied to clipboard');
+    }
+    function exportAllCsv() {
+      const lines = [
+        'SECTION,CODE_OR_ID,LINK_OR_POLYHOUSE,STRAIN_OR_CAT,QTY_OR_BLOCKS,HARVEST_G_OR_INR'
+      ];
+      state.incubationBatches.forEach(i => {
+        lines.push(`INCUBATION,${i.batchCode},Made:${i.blocksMade}|Shifted:${i.shiftedBlocks}|Failed:${i.failedBlocks},${i.strain},${incRemaining(i)},0`);
+      });
+      state.batches.forEach(b => {
+        lines.push(`POLYHOUSE,#${b.batchId},${b.polyhouse}|Src:${b.sourceIncubationCode || 'None'},${b.strain},${Math.max(0, b.initialBlocks - b.discardedBlocks)},${b.harvestedG}`);
+      });
+      state.salesLogs.forEach(s => {
+        lines.push(`SALES,${s.batchId},${s.unit},${s.category},${s.qty},${s.revenue}`);
+      });
+      const uri = 'data:text/csv;charset=utf-8,' + encodeURIComponent(lines.join('\n'));
+      const a = document.createElement('a');
+      a.href = uri;
+      a.download = `ShiitakeLog_FarmOS_${new Date().toISOString().split('T')[0]}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      toast('Full CSV exported');
+    }
+    function resetSampleData() {
+      SafeStore.removeItem(STORE_KEY);
+      state = JSON.parse(JSON.stringify(INITIAL_STATE));
+      persist();
+      applyLang();
+      renderAll();
+      closeSettingsModal();
+      toast('Sample farm data restored');
+    }
+
+    // Toast Helper
+    let tTimer;
+    function toast(msg) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastText').textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(tTimer);
+      tTimer = setTimeout(() => box.classList.add('hidden'), 2600);
+    }
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('liveDateText').textContent = new Date().toLocaleDateString('en-US', {
+        weekday: 'short', month: 'short', day: 'numeric'
+      });
+      applyLang();
+      const user = getCurrentUser();
+      if (!user) {
+        document.getElementById('pinLockOverlay').classList.remove('hidden');
+        renderPinScreen();
+      } else {
+        document.getElementById('pinLockOverlay').classList.add('hidden');
+        applyRolePermissions();
+      }
+      renderAll();
+    });
+  </script>
+</body>
+</html>
